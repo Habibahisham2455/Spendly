@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spendly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+
+    :root {
+      --bg: #f7f5f0;
+      --card: #ffffff;
+      --ink: #18181b;
+      --muted: #5f6368;
+      --border: #e2ddd5;
+      --green: #6d28d9;
+      --green-hover: #5b21b6;;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 12px 32px rgba(24, 24, 27, 0.06);
+    }
+
+    .top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      margin-bottom: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.94rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.16);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    .hint {
+      margin-top: 5px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-secondary {
+      margin-top: 10px;
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .msg {
+      display: none;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      border: 1px solid transparent;
+    }
+
+    .msg.ok {
+      display: block;
+      background: #ecfdf3;
+      color: #14532d;
+      border-color: #bbf7d0;
+    }
+
+    .msg.err {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="top">
+      <h1 id="title">Spendly</h1>
+    </div>
+    <p id="subtitle" class="subtitle">Sign in to manage your account.</p>
+    <div id="msg" class="msg" role="alert"></div>
+
+    <div id="tabs" class="tabs">
+      <button type="button" id="loginTab" class="tab active">Login</button>
+      <button type="button" id="registerTab" class="tab">Register</button>
+    </div>
+
+    <form id="loginForm">
+      <label class="field">Email <input id="loginEmail" required placeholder="name@domain" /></label>
+      <label class="field">Password <input id="loginPassword" type="password" required /></label>
+      <button class="btn btn-primary">Sign In</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <label class="field">Display Name <input id="regName" required placeholder="Name" /></label>
+      <label class="field">Email <input id="regEmail" required placeholder="name@domain" />
+      </label>
+      <label class="field">Password <input id="regPassword" type="password" required /></label>
+      <div class="row">
+        <label class="field">Currency <select id="regCurrency"></select></label>
+        <label class="field">Monthly Income <input id="regIncome" type="number" min="0" required /></label>
+      </div>
+      <button class="btn btn-primary">Create Account</button>
+    </form>
+
+    <form id="profileForm" class="hidden">
+      <label class="field">Email <input id="profEmail" disabled /></label>
+      <label class="field">Display Name <input id="profName" required /></label>
+      <div class="row">
+        <label class="field">Currency <select id="profCurrency"></select></label>
+        <label class="field">Monthly Income <input id="profIncome" type="number" min="0" required /></label>
+      </div>
+      <button class="btn btn-primary">Save Profile</button>
+      <button type="button" id="logoutBtn" class="btn btn-secondary">Log Out</button>
+    </form>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const currencies = ["USD", "EGP", "GBP", "EUR"];
+    let activeEmail = null;
+
+    for (const sel of [$("regCurrency"), $("profCurrency")]) {
+      sel.innerHTML = currencies.map((c) => `<option>${c}</option>`).join("");
+    }
+
+    function showMsg(text, ok) {
+      const box = $("msg");
+      box.textContent = text;
+      box.className = `msg ${ok ? "ok" : "err"}`;
+    }
+
+    function setView(view) {
+      const isLogin = view === "login";
+      const isProfile = view === "profile";
+      $("tabs").classList.toggle("hidden", isProfile);
+      $("loginForm").classList.toggle("hidden", !isLogin || isProfile);
+      $("registerForm").classList.toggle("hidden", isLogin || isProfile);
+      $("profileForm").classList.toggle("hidden", !isProfile);
+      $("loginTab").classList.toggle("active", isLogin);
+      $("registerTab").classList.toggle("active", !isLogin);
+      $("title").textContent = isProfile ? `Welcome, ${$("profName").value}!` : (isLogin ? "Spendly" : "Spendly");
+      $("subtitle").textContent = isProfile
+        ? "Update your profile details below."
+        : (isLogin ? "Sign in to manage your account." : "Create an account to set up your profile.");
+    }
+
+    async function send(url, payload) {
+      showMsg("", true);
+      $("msg").className = "msg";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json();
+        if (!res.ok) return showMsg(body.error || "Request failed.", false);
+        return body;
+      } catch {
+        showMsg("Server unreachable. Start it with: py app.py", false);
+        return null;
+      }
+    }
+
+    $("loginTab").onclick = () => setView("login");
+    $("registerTab").onclick = () => setView("register");
+
+    $("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const body = await send("/api/login", {
+        email: $("loginEmail").value.trim(),
+        password: $("loginPassword").value,
+      });
+      if (!body) return;
+      activeEmail = body.email;
+      $("profEmail").value = body.email;
+      $("profName").value = body.profile.display_name;
+      $("profCurrency").value = body.profile.currency;
+      $("profIncome").value = body.profile.monthly_income;
+      setView("profile");
+      $("title").textContent = body.message || `Welcome, ${body.profile.display_name}!`;
+      showMsg(body.message, true);
+    };
+
+    $("registerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        display_name: $("regName").value.trim(),
+        email: $("regEmail").value.trim(),
+        password: $("regPassword").value,
+        currency: $("regCurrency").value,
+        monthly_income: Number($("regIncome").value),
+      };
+      const body = await send("/api/register", payload);
+      if (!body) return;
+      $("registerForm").reset();
+      $("loginEmail").value = payload.email;
+      setView("login");
+      showMsg(body.message, true);
+    };
+
+    $("profileForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        email: activeEmail,
+        display_name: $("profName").value.trim(),
+        currency: $("profCurrency").value,
+        monthly_income: Number($("profIncome").value),
+      };
+      const body = await send("/api/profile", payload);
+      if (!body) return;
+      $("title").textContent = `Welcome, ${payload.display_name}!`;
+      showMsg(body.message, true);
+    };
+
+    $("logoutBtn").onclick = () => {
+      activeEmail = null;
+      $("loginForm").reset();
+      setView("login");
+      showMsg("Logged out.", true);
+    };
+  </script>
+</body>
