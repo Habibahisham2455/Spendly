@@ -57,5 +57,9 @@ class account_handler(SimpleHTTPRequestHandler):
             return self._send_json(404, {"error": "Not found."})
         except (KeyError, ValueError) as exc:
             return self._send_json(400, {"error": str(exc)})
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("127.0.0.1", 5000), account_handler).serve_forever()
                 
             
