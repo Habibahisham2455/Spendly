@@ -25,7 +25,7 @@ class account_handler(SimpleHTTPRequestHandler):
                 msg = account.register_func(
                     d["email"],
                     d["password"],
-                    d["display_namd"],
+                    d["display_name"],
                     d["currency"],
                     d["monthly_income"],
                 )
