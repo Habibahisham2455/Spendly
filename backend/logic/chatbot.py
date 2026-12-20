@@ -164,4 +164,13 @@ def generate_chatbot_reply(
     if not use_grok or not (message or "").strip():
         return fallback
 
-    grok_reply = _call_grok_api(message=message.
+    grok_reply = _call_grok_api(message=message.strip(), context=context)
+    if not grok_reply:
+        return fallback
+
+    return {
+        "intent": fallback["intent"],
+        "source": "grok",
+        "reply": grok_reply,
+        "suggestions": fallback["suggestions"],
+    }
