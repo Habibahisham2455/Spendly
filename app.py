@@ -52,6 +52,8 @@ class account_handler(SimpleHTTPRequestHandler):
                     d["monthly_income"],
                 )
 
+                return self._send_json(200, {"message": msg})
+
             return self._send_json(404, {"error": "Not found."})
         except (KeyError, ValueError) as exc:
             return self._send_json(400, {"error": str(exc)})
