@@ -32,7 +32,7 @@
       padding: 24px;
       background: var(--bg);
       color: var(--ink);
-      font-family: "DM Sans", system-ui, sans-serif;
+      font-family: Arial, system-ui, sans-serif;
     }
 
     .card {
@@ -57,14 +57,6 @@
       font-family: "Newsreader", Georgia, serif;
       font-size: 1.75rem;
       font-weight: 600;
-    }
-
-    .tag {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
     }
 
     .subtitle {
@@ -200,7 +192,6 @@
   <main class="card">
     <div class="top">
       <h1 id="title">Spendly</h1>
-      <span class="tag">Account</span>
     </div>
     <p id="subtitle" class="subtitle">Sign in to manage your account.</p>
     <div id="msg" class="msg" role="alert"></div>
@@ -264,7 +255,7 @@
       $("profileForm").classList.toggle("hidden", !isProfile);
       $("loginTab").classList.toggle("active", isLogin);
       $("registerTab").classList.toggle("active", !isLogin);
-      $("title").textContent = isProfile ? `Welcome, ${$("profName").value}!` : (isLogin ? "Spendly" : "Create Account");
+      $("title").textContent = isProfile ? `Welcome, ${$("profName").value}!` : (isLogin ? "Spendly" : "Spendly");
       $("subtitle").textContent = isProfile
         ? "Update your profile details below."
         : (isLogin ? "Sign in to manage your account." : "Create an account to set up your profile.");
