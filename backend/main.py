@@ -14,6 +14,8 @@ from logic.budget import get_budget_status, get_category_alerts
 
 from logic.installments import get_installment_alerts
 
+from logic.chatbot import generate_chatbot_reply
+
 DATA_FILE = Path(__file__).parent / "data.json"
 
 
@@ -116,6 +118,11 @@ class InstallmentUpdate(BaseModel):
     endDate: str | None = Field(default=None, min_length=10, max_length=10)
     alertDays: int | None = Field(default=None, ge=1, le=90)
 
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1)
+    year: int | None = None
+    month: int | None = None
+    use_grok: bool = True
 
 # ─── Routes ───────────────────────────────────────────────────────────────────
 
@@ -345,3 +352,55 @@ def delete_installment(inst_id: str):
 def installment_alerts():
     store = load_store()
     return get_installment_alerts(store.get("installments", []))
+
+
+def _build_chatbot_context(store: dict, year: int | None = None, month: int | None = None) -> dict:
+    today = date.today()
+    y = year or today.year
+    m = month or today.month
+    txs = store.get("transactions", [])
+    budgets = store.get("budgets", {})
+    profile = store.get("profile", {})
+
+    month_tx = [
+        t for t in txs
+        if str(t.get("date", "")).startswith(f"{y:04d}-{m:02d}")
+    ]
+    total_income = sum(
+        float(t.get("amount", 0.0)) for t in month_tx if t.get("type") == "income"
+    )
+    if total_income == 0.0:
+        total_income = float(profile.get("monthlyIncome", 0.0) or 0.0)
+
+    total_expenses = sum(
+        float(t.get("amount", 0.0)) for t in month_tx if t.get("type") == "expense"
+    )
+    remaining = total_income - total_expenses
+
+    category_alerts = get_category_alerts(txs, budgets, y, m)
+    installment_alerts = get_installment_alerts(store.get("installments", []))
+
+    return {
+        "totals": {
+            "salary": total_income,
+            "total_expenses": total_expenses,
+            "remaining": remaining,
+            "currency": profile.get("currency", "EGP"),
+        },
+        "alerts": [*category_alerts, *installment_alerts],
+    }
+
+
+@app.post("/api/chatbot")
+def chatbot_endpoint(payload: ChatRequest):
+    store = load_store()
+    context = _build_chatbot_context(store, year=payload.year, month=payload.month)
+    result = generate_chatbot_reply(
+        message=payload.message,
+        context=context,
+        use_grok=payload.use_grok,
+    )
+    return {
+        **result,
+        "totals": context["totals"],
+    }
