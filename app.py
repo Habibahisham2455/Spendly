@@ -19,4 +19,14 @@ class account_handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
         d = json.loads(self.rfile.read(length) or b"{}")
-        
+
+        try:
+            if self.path == "/api/register":
+                msg = account.register_func(
+                    d["email"],
+                    d["password"],
+                    d["display_namd"],
+                    d["currency"],
+                    d["monthly_income"],
+                )
+                return self.send_json(201, {"message": msg})
