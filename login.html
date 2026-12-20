@@ -16,8 +16,8 @@
       --ink: #18181b;
       --muted: #5f6368;
       --border: #e2ddd5;
-      --green: #14532d;
-      --green-hover: #166534;
+      --green: #6d28d9;
+      --green-hover: #5b21b6;;
     }
 
     *, *::before, *::after {
@@ -125,7 +125,7 @@
     input:focus, select:focus {
       outline: none;
       border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.14);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.16);
     }
 
     .row {
@@ -242,7 +242,7 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const currencies = ["USD", "EUR", "GBP", "EGP"];
+    const currencies = ["USD", "EGP", "GBP", "EUR"];
     let activeEmail = null;
 
     for (const sel of [$("regCurrency"), $("profCurrency")]) {
