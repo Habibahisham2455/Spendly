@@ -43,4 +43,15 @@ class account_handler(SimpleHTTPRequestHandler):
                         "monthly_income": profile["monthly_income"],
                     },
                 })
+
+            if self.path == "/api/profile":
+                msg = account.update_profile(
+                    d["email"],
+                    d["display_name"],
+                    d["currency"],
+                    d["monthly_income"],
+                )
+
+            
+                
             
