@@ -1,0 +1,142 @@
+import { Check, Trash2, AlertTriangle, Clock, Bell, Pencil, Calendar } from 'lucide-react';
+
+function fmtEGP(amount) {
+  return `EGP ${Number(amount).toLocaleString('en-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function daysRemaining(endDate) {
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const due = new Date(endDate + 'T00:00:00Z');
+  return Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+}
+
+function formatAlertLabel(alertDays) {
+  const days = Number(alertDays) || 7;
+  if (days === 7) return '1 week before';
+  if (days === 14) return '2 weeks before';
+  if (days === 30) return '1 month before';
+  return `${days} day${days === 1 ? '' : 's'} before`;
+}
+
+export default function InstallmentCard({
+  installment,
+  onMarkPaid,
+  onEdit,
+  onDelete,
+  onSelectOnCalendar,
+  isSelectedOnCalendar = false,
+}) {
+  const { id, title, amount, endDate, status, alertDays = 7 } = installment;
+  const isPaid = status === 'paid';
+  const days = daysRemaining(endDate);
+  const alertWindow = Number(alertDays) || 7;
+  const isOverdue = !isPaid && days < 0;
+  const isUrgent = !isPaid && days >= 0 && days <= 7;
+  const isWarning = !isPaid && days > 7 && days <= alertWindow;
+
+  let borderColor = 'border-[var(--border-subtle)]';
+  if (isSelectedOnCalendar) borderColor = 'border-[#8C52FF] ring-2 ring-[#8C52FF]/20';
+  else if (isPaid) borderColor = 'border-emerald-500/40';
+  else if (isOverdue || isUrgent) borderColor = 'border-red-500/40';
+  else if (isWarning) borderColor = 'border-amber-500/40';
+
+  return (
+    <div
+      onClick={() => onSelectOnCalendar?.(installment)}
+      role={onSelectOnCalendar ? 'button' : undefined}
+      tabIndex={onSelectOnCalendar ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (onSelectOnCalendar && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onSelectOnCalendar(installment);
+        }
+      }}
+      className={`bg-[var(--surface-card)] rounded-xl border-2 ${borderColor} p-4 flex flex-col gap-3 transition-all ${
+        onSelectOnCalendar ? 'cursor-pointer hover:border-[#8C52FF]/60' : ''
+      }`}
+    >
+      {/* Header row */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-bold text-[var(--text-main)] truncate">{title}</h3>
+          <p className="text-xs text-slate-400 mt-0.5">{fmtEGP(amount)}</p>
+        </div>
+
+        {/* Status badge */}
+        {isPaid ? (
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">
+            <Check className="w-3 h-3" />
+            PAID
+          </span>
+        ) : isOverdue ? (
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-red-500/15 text-red-500">
+            <AlertTriangle className="w-3 h-3" />
+            OVERDUE
+          </span>
+        ) : (
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400">
+            <Clock className="w-3 h-3" />
+            {days === 0 ? 'Due today' : `${days}d left`}
+          </span>
+        )}
+      </div>
+
+      {/* Due date & alert duration */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span className="inline-flex items-center gap-1">
+          <Calendar className="w-3 h-3 text-[#8C52FF]" />
+          Due: <span className="font-semibold text-[var(--text-main)]">{endDate}</span>
+          {installment.paidDate && (
+            <span className="ml-1 text-emerald-500">• Paid {installment.paidDate}</span>
+          )}
+        </span>
+        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400">
+          <Bell className="w-3 h-3 text-[#8C52FF]" />
+          Alert: {formatAlertLabel(alertWindow)}
+        </span>
+      </div>
+
+      {/* Actions */}
+      <div className="flex items-center gap-2 pt-1">
+        {!isPaid && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onMarkPaid(id);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+          >
+            <Check className="w-3 h-3" />
+            Mark as Paid
+          </button>
+        )}
+        {onEdit && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(installment);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#8C52FF]/10 text-[#8C52FF] hover:bg-[#8C52FF]/20 transition-colors cursor-pointer"
+          >
+            <Pencil className="w-3 h-3" />
+            Edit
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(id);
+          }}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-colors cursor-pointer ml-auto"
+        >
+          <Trash2 className="w-3 h-3" />
+          Delete
+        </button>
+      </div>
+    </div>
+  );
+}
