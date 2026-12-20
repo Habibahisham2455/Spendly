@@ -30,3 +30,17 @@ class account_handler(SimpleHTTPRequestHandler):
                     d["monthly_income"],
                 )
                 return self.send_json(201, {"message": msg})
+
+            if self.path == "/api/login":
+                msg = account.login(d["email"], d["password"])
+                profile = account.get_profile(d["email"])
+                return self._send_json(200, {
+                    "message": msg,
+                    "email": d["email"],
+                    "profile": {
+                        "display_name": profile["display_name"],
+                        "currency": profile["currency"],
+                        "monthly_income": profile["monthly_income"],
+                    },
+                })
+            
