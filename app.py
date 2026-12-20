@@ -10,3 +10,8 @@ class account_handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/":
+            self.path = "/login.html"
+        return super().do_GET()
