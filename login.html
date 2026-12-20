@@ -202,7 +202,7 @@
       <h1 id="title">Spendly</h1>
       <span class="tag">Account</span>
     </div>
-    <p id="subtitle" class="subtitle">Sign in to manage your currency and monthly budget profile.</p>
+    <p id="subtitle" class="subtitle">Sign in to manage your account.</p>
     <div id="msg" class="msg" role="alert"></div>
 
     <div id="tabs" class="tabs">
@@ -219,12 +219,11 @@
     <form id="registerForm" class="hidden">
       <label class="field">Display Name <input id="regName" required placeholder="Name" /></label>
       <label class="field">Email <input id="regEmail" required placeholder="name@domain" />
-        <span class="hint">Must end with @domain</span>
       </label>
       <label class="field">Password <input id="regPassword" type="password" required /></label>
       <div class="row">
         <label class="field">Currency <select id="regCurrency"></select></label>
-        <label class="field">Monthly Income <input id="regIncome" type="number" step="0.01" min="0" required /></label>
+        <label class="field">Monthly Income <input id="regIncome" type="number" min="0" required /></label>
       </div>
       <button class="btn btn-primary">Create Account</button>
     </form>
@@ -234,7 +233,7 @@
       <label class="field">Display Name <input id="profName" required /></label>
       <div class="row">
         <label class="field">Currency <select id="profCurrency"></select></label>
-        <label class="field">Monthly Income <input id="profIncome" type="number" step="0.01" min="0" required /></label>
+        <label class="field">Monthly Income <input id="profIncome" type="number" min="0" required /></label>
       </div>
       <button class="btn btn-primary">Save Profile</button>
       <button type="button" id="logoutBtn" class="btn btn-secondary">Log Out</button>
@@ -265,10 +264,10 @@
       $("profileForm").classList.toggle("hidden", !isProfile);
       $("loginTab").classList.toggle("active", isLogin);
       $("registerTab").classList.toggle("active", !isLogin);
-      $("title").textContent = isProfile ? `Welcome, ${$("profName").value}!` : (isLogin ? "SmartSpend" : "Create Account");
+      $("title").textContent = isProfile ? `Welcome, ${$("profName").value}!` : (isLogin ? "Spendly" : "Create Account");
       $("subtitle").textContent = isProfile
         ? "Update your profile details below."
-        : (isLogin ? "Sign in to manage your currency and monthly budget profile." : "Register with an @domain address to set up your profile.");
+        : (isLogin ? "Sign in to manage your account." : "Create an account to set up your profile.");
     }
 
     async function send(url, payload) {
