@@ -15,3 +15,8 @@ class account_handler(SimpleHTTPRequestHandler):
         if self.path == "/":
             self.path = "/login.html"
         return super().do_GET()
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        d = json.loads(self.rfile.read(length) or b"{}")
+        
