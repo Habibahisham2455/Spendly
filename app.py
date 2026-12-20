@@ -33,16 +33,17 @@ class account_handler(SimpleHTTPRequestHandler):
 
             if self.path == "/api/login":
                 msg = account.login(d["email"], d["password"])
-                profile = account.get_profile(d["email"])
-                return self._send_json(200, {
+                profile = account.get_profile(d["email"]) or {}
+                return self.send_json(200, {
                     "message": msg,
                     "email": d["email"],
                     "profile": {
-                        "display_name": profile["display_name"],
-                        "currency": profile["currency"],
-                        "monthly_income": profile["monthly_income"],
+                        "display_name": profile.get("display_name", ""),
+                        "currency": profile.get("currency", "USD"),
+                        "monthly_income": profile.get("monthly_income", 0.0),
                     },
                 })
+            
 
             if self.path == "/api/profile":
                 msg = account.update_profile(
@@ -52,11 +53,11 @@ class account_handler(SimpleHTTPRequestHandler):
                     d["monthly_income"],
                 )
 
-                return self._send_json(200, {"message": msg})
+                return self.send_json(200, {"message": msg})
 
-            return self._send_json(404, {"error": "Not found."})
+            return self.send_json(404, {"error": "Not found."})
         except (KeyError, ValueError) as exc:
-            return self._send_json(400, {"error": str(exc)})
+            return self.send_json(400, {"error": str(exc)})
 
 
 if __name__ == "__main__":
