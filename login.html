@@ -100,3 +100,98 @@
       color: var(--ink);
       box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
     }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.94rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.14);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    .hint {
+      margin-top: 5px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-secondary {
+      margin-top: 10px;
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .msg {
+      display: none;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      border: 1px solid transparent;
+    }
+
+    .msg.ok {
+      display: block;
+      background: #ecfdf3;
+      color: #14532d;
+      border-color: #bbf7d0;
+    }
+
+    .msg.err {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
