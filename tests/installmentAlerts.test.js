@@ -37,3 +37,24 @@ describe('toDateKey', () => {
     expect(toDateKey(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });
+
+
+describe('getDueInstallmentAlerts', () => {
+  it('returns an empty list for bad input', () => {
+    expect(getDueInstallmentAlerts(undefined, { today: TODAY })).toEqual([]);
+    expect(getDueInstallmentAlerts([], { today: TODAY })).toEqual([]);
+  });
+
+  it('skips paid installments', () => {
+    const result = getDueInstallmentAlerts([make({ status: 'paid' })], { today: TODAY });
+    expect(result).toEqual([]);
+  });
+
+  it('skips installments with a missing or invalid due date', () => {
+    const result = getDueInstallmentAlerts(
+      [make({ endDate: '' }), make({ id: 'a2', endDate: 'oops' })],
+      { today: TODAY }
+    );
+    expect(result).toEqual([]);
+  });
+});
