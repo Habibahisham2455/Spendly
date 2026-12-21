@@ -1,0 +1,8 @@
+{
+    "liveServer.settings.port": 5501,
+    "terminal.integrated.cwd": "${workspaceFolder}",
+    "python.defaultInterpreterPath": "${workspaceFolder}",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}"
+    ]
+}

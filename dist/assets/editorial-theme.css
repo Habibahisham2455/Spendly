@@ -1,0 +1,1469 @@
+/* ==========================================================================
+   SmartSpend — Editorial Private Finance Theme
+   Replaces generic purple-gradient AI styling with warm alabaster surfaces,
+   deep botanical vault green accents, crisp hairlines, tabular numerals,
+   and full html.dark theme support.
+   ========================================================================== */
+
+:root {
+  --bg-page: #f5f4ef;
+  --surface-card: #ffffff;
+  --surface-card-subtle: #efede6;
+  --surface-elevated: #faf9f5;
+  --text-main: #151917;
+  --text-muted: #5c635e;
+  --text-subtle: #7c847e;
+  --border-subtle: #e4e1d8;
+  --border-strong: #d2cec2;
+
+  /* Bespoke Financial Accent Palette — Deep Vault Green & Warm Brass */
+  --color-primary: #14533c;
+  --color-primary-hover: #0e3f2d;
+  --color-primary-soft: #e7f0eb;
+  --color-primary-border: #bfd7ca;
+  --color-secondary: #1e3a2f;
+  --color-deep: #0f241c;
+  --color-brass: #a87226;
+  --color-success: #157347;
+  --color-warning: #b4690e;
+  --color-danger: #c0392b;
+
+  --shadow-card: 0 1px 2px rgba(21, 25, 23, 0.04), 0 4px 12px -4px rgba(21, 25, 23, 0.04);
+  --shadow-card-hover: 0 2px 6px rgba(21, 25, 23, 0.06), 0 10px 24px -8px rgba(21, 25, 23, 0.08);
+  --shadow-btn: 0 1px 2px rgba(15, 36, 28, 0.16);
+
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-page: #101211;
+  --surface-card: #171a18;
+  --surface-card-subtle: #1f2421;
+  --surface-elevated: #232825;
+  --text-main: #f2f1ec;
+  --text-muted: #9aa39d;
+  --text-subtle: #747d77;
+  --border-subtle: #272d29;
+  --border-strong: #363e39;
+
+  --color-primary: #2f9e73;
+  --color-primary-hover: #3bb384;
+  --color-primary-soft: rgba(47, 158, 115, 0.14);
+  --color-primary-border: rgba(47, 158, 115, 0.32);
+  --color-secondary: #1b4332;
+  --color-deep: #0c1713;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 4px 16px -4px rgba(0, 0, 0, 0.6);
+  --shadow-btn: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   Base Typography & Tabular Numerals
+   -------------------------------------------------------------------------- */
+body {
+  font-family: var(--font-sans) !important;
+  background-color: var(--bg-page) !important;
+  color: var(--text-main) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Crisp tabular numerals for financial precision across KPIs, tables & badges */
+.text-4xl,
+.text-3xl,
+.text-2xl,
+.text-xl,
+.text-lg,
+.font-mono,
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial serif for primary page titles (subtle, composed, non-shouty) */
+main h1 {
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.15 !important;
+}
+
+/* Refine over-heavy font-black to composed semibold/bold */
+.font-black {
+  font-weight: 700 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar Shell & Sticky Footer Fix
+   -------------------------------------------------------------------------- */
+aside {
+  width: 17.25rem !important; /* Prevents "Work & Vacation Routine" truncation */
+  height: 100vh !important;   /* Fixes sticky footer being pushed offscreen */
+  max-height: 100vh !important;
+  position: sticky !important;
+  top: 0 !important;
+  background-color: var(--surface-card) !important;
+  border-right: 1px solid var(--border-subtle) !important;
+  padding: 1.25rem 1rem !important;
+}
+
+/* Active Sidebar Link: Replace glowing purple pill + translate-x-1 jump */
+aside nav a.bg-brand-gradient,
+aside nav a.bg-brand-gradient:hover,
+aside nav a.bg-brand-gradient:focus {
+  background: var(--color-primary-soft) !important;
+  color: var(--color-primary) !important;
+  box-shadow: inset 3px 0 0 var(--color-primary) !important;
+  transform: none !important;
+  translate: none !important;
+  border-radius: 0.625rem !important;
+  font-weight: 600 !important;
+}
+
+html.dark aside nav a.bg-brand-gradient,
+html.dark aside nav a.bg-brand-gradient:hover,
+html.dark aside nav a.bg-brand-gradient:focus {
+  background: var(--color-primary-soft) !important;
+  color: #5ee0aa !important;
+  box-shadow: inset 3px 0 0 #36b37e !important;
+}
+
+/* Remove purple backdrop behind the sidebar logo wrapper */
+.bg-purple-600 {
+  background-color: #13251e !important;
+}
+
+aside nav a {
+  border-radius: 0.625rem !important;
+  padding-top: 0.575rem !important;
+  padding-bottom: 0.575rem !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+aside nav a:not(.bg-brand-gradient):hover {
+  background-color: var(--surface-card-subtle) !important;
+  color: var(--text-main) !important;
+}
+
+/* Sidebar secondary AI button — understated hairline button */
+aside button.text-\[\#8C52FF\] {
+  background-color: var(--surface-card-subtle) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 0.625rem !important;
+  font-weight: 600 !important;
+}
+
+aside button.text-\[\#8C52FF\]:hover {
+  background-color: var(--color-primary-soft) !important;
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   De-AI-ify Brand Gradients, Glow Shadows & Decorative Blur Orbs
+   -------------------------------------------------------------------------- */
+.bg-brand-gradient {
+  background: var(--color-primary) !important;
+  box-shadow: var(--shadow-btn) !important;
+}
+
+.bg-brand-gradient:hover,
+.bg-brand-gradient-hover:hover {
+  background: var(--color-primary-hover) !important;
+  opacity: 1 !important;
+}
+
+.text-brand-gradient {
+  background: none !important;
+  -webkit-text-fill-color: var(--text-main) !important;
+  color: var(--text-main) !important;
+}
+
+/* Eliminate colored neon purple glow shadows */
+[class*="shadow-[#8C52FF]"] {
+  --tw-shadow-color: rgba(15, 36, 28, 0.14) !important;
+  box-shadow: var(--shadow-btn) !important;
+}
+
+/* Replace electric purple accents with Vault Green */
+.text-\[\#8C52FF\],
+.text-\[\#7038E8\],
+.text-\[\#3533CD\] {
+  color: var(--color-primary) !important;
+}
+
+.bg-\[\#8C52FF\] {
+  background-color: var(--color-primary) !important;
+}
+
+.bg-\[\#8C52FF\]\/5,
+.bg-\[\#8C52FF\]\/10,
+.bg-\[\#8C52FF\]\/15 {
+  background-color: var(--color-primary-soft) !important;
+}
+
+.border-\[\#8C52FF\],
+.border-\[\#8C52FF\]\/20,
+.border-\[\#8C52FF\]\/35,
+.border-\[\#8C52FF\]\/40 {
+  border-color: var(--color-primary-border) !important;
+}
+
+.focus\:ring-\[\#8C52FF\]:focus,
+.focus\:ring-\[\#8C52FF\]\/40:focus,
+.focus-within\:ring-\[\#8C52FF\]:focus-within,
+.ring-\[\#8C52FF\]\/20,
+.ring-\[\#8C52FF\]\/30 {
+  --tw-ring-color: var(--color-primary) !important;
+}
+
+/* Harmonize stray indigo/violet icon boxes & code highlights to Vault Green */
+.bg-indigo-500\/10,
+.bg-indigo-100,
+.bg-violet-100 {
+  background-color: var(--color-primary-soft) !important;
+}
+
+.text-indigo-600,
+.text-indigo-700,
+.text-violet-600,
+.text-violet-700 {
+  color: var(--color-primary) !important;
+}
+
+/* Light-mode Routine subtext contrast boost */
+.text-blue-600\/70 {
+  color: #1d4ed8 !important;
+}
+
+.text-amber-600\/70 {
+  color: #b45309 !important;
+}
+
+.hover\:border-\[\#8C52FF\]:hover,
+.hover\:border-\[\#8C52FF\]\/50:hover,
+.hover\:border-\[\#8C52FF\]\/60:hover {
+  border-color: var(--color-primary) !important;
+}
+
+.hover\:text-\[\#8C52FF\]:hover {
+  color: var(--color-primary) !important;
+}
+
+.hover\:bg-\[\#8C52FF\]\/10:hover,
+.hover\:bg-\[\#8C52FF\]\/20:hover {
+  background-color: var(--color-primary-soft) !important;
+}
+
+/* Remove generic AI floating blur orbs inside Hero & banners */
+.blur-2xl,
+.blur-3xl {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Hero Balance Card — Bespoke Private-Banking Vault Card
+   -------------------------------------------------------------------------- */
+main .rounded-3xl.bg-brand-gradient {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(54, 168, 125, 0.14) 0%, transparent 48%),
+    linear-gradient(160deg, #13251e 0%, #0d1a15 100%) !important;
+  border: 1px solid #223b31 !important;
+  border-radius: 1.125rem !important;
+  box-shadow: 0 12px 32px -12px rgba(13, 26, 21, 0.35) !important;
+  color: #f5f4ef !important;
+}
+
+html.dark main .rounded-3xl.bg-brand-gradient {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(47, 158, 115, 0.16) 0%, transparent 50%),
+    linear-gradient(160deg, #162620 0%, #101916 100%) !important;
+  border-color: #253d33 !important;
+}
+
+/* Crisp hairline sub-cards inside Hero (replace heavy glassmorphism) */
+main .rounded-3xl.bg-brand-gradient .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0.75rem !important;
+}
+
+/* Hero Quick Add button — crisp warm ivory */
+main .rounded-3xl.bg-brand-gradient button.bg-white {
+  background-color: #f5f4ef !important;
+  color: #10201a !important;
+  border-radius: 0.625rem !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+  font-weight: 600 !important;
+}
+
+main .rounded-3xl.bg-brand-gradient button.bg-white:hover {
+  background-color: #ffffff !important;
+}
+
+/* Dark mode Hero Quick Add: refined vault mint-green instead of stark white */
+html.dark main .rounded-3xl.bg-brand-gradient button.bg-white {
+  background-color: #2f9e73 !important;
+  color: #0b1611 !important;
+  border: 1px solid #42b88a !important;
+}
+
+html.dark main .rounded-3xl.bg-brand-gradient button.bg-white:hover {
+  background-color: #3bb384 !important;
+}
+
+/* Quick Add modal: prevent 4th category row clipping */
+[role="dialog"] .max-h-48 {
+  max-height: 17rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   Cards, Buttons & Grids
+   -------------------------------------------------------------------------- */
+.fintech-card {
+  background-color: var(--surface-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 0.875rem !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.fintech-card:hover {
+  border-color: var(--border-strong) !important;
+  box-shadow: var(--shadow-card-hover) !important;
+}
+
+/* Stop tall sibling cards (like Calendar) from stretching Form cards */
+main .grid.lg\:grid-cols-3,
+main .grid.lg\:grid-cols-2,
+main .grid.md\:grid-cols-2 {
+  align-items: start;
+}
+
+/* Calm micro-interactions (no bouncy scale-105 on floating buttons) */
+.hover\:scale-105:hover {
+  transform: none !important;
+  scale: 1 !important;
+}
+
+/* Floating Assistant Button — refined ink pill instead of glowing purple */
+button.fixed.rounded-full.bg-brand-gradient {
+  background: #151917 !important;
+  color: #f5f4ef !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 24px -6px rgba(16, 20, 18, 0.4) !important;
+  padding: 0.65rem 1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+button.fixed.rounded-full.bg-brand-gradient:hover {
+  background: #1e2622 !important;
+  transform: translateY(-1px) !important;
+}
+
+html.dark button.fixed.rounded-full.bg-brand-gradient {
+  background: #232a26 !important;
+  border-color: #37433c !important;
+  color: #f2f1ec !important;
+}
+
+html.dark button.fixed.rounded-full.bg-brand-gradient:hover {
+  background: #2b342f !important;
+}
+
+/* --------------------------------------------------------------------------
+   Form Controls — Crisp Tactile Inputs (Light & Dark)
+   -------------------------------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 0.575rem !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px var(--color-primary-soft) !important;
+}
+
+/* --------------------------------------------------------------------------
+   CRITICAL FIX: Class-based Dark Mode (`html.dark`) Overrides
+   Fixes Tailwind v4 compiling `dark:*` under prefers-color-scheme instead of
+   `html.dark`, which left inputs, buttons, filter bars & calendar cells white.
+   -------------------------------------------------------------------------- */
+html.dark .bg-white,
+html.dark .bg-white\/60,
+html.dark .bg-white\/95 {
+  background-color: var(--surface-card) !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+  background-color: var(--surface-card-subtle) !important;
+}
+
+/* Empty leading calendar slots should recede darker than active day cells */
+html.dark .bg-slate-50\/40 {
+  background-color: rgba(12, 14, 13, 0.55) !important;
+  border-color: rgba(39, 45, 41, 0.45) !important;
+}
+
+/* Light slate gradient cards in dark mode */
+html.dark .from-slate-50,
+html.dark .to-slate-100\/50 {
+  --tw-gradient-from: var(--surface-card-subtle) !important;
+  --tw-gradient-to: var(--surface-card) !important;
+}
+
+html.dark .bg-slate-900 {
+  background-color: #2b332f !important;
+  color: #f2f1ec !important;
+}
+
+/* Quick Add modal category icon squares: override inline light pastel backgrounds */
+html.dark [role="dialog"] button > div.w-7.h-7.rounded-lg {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Native date picker icon visibility in dark mode (color-scheme: dark already renders it light) */
+html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+/* Subtle amber ring on Routine Friday button in dark mode */
+html.dark .ring-amber-300 {
+  --tw-ring-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+/* Legible underlined helper buttons (e.g. Sample Netflix / Sample Uber) */
+html.dark button.underline {
+  color: #c5cec8 !important;
+}
+
+html.dark button.underline:hover {
+  color: #f2f1ec !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-200:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: var(--surface-elevated) !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: var(--border-subtle) !important;
+}
+
+html.dark .divide-slate-100 > :not(:last-child) {
+  border-color: var(--border-subtle) !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: var(--text-main) !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+html.dark .text-slate-400 {
+  color: var(--text-subtle) !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #121513 !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-strong) !important;
+  color-scheme: dark;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6c756f !important;
+}
+
+html.dark select option {
+  background-color: #171a18;
+  color: #f2f1ec;
+}
+
+/* Soft tinted rows in dark mode (Workdays, Vacation, Alerts, Badges) */
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/60,
+html.dark .bg-blue-100 {
+  background-color: rgba(56, 139, 253, 0.12) !important;
+  border-color: rgba(56, 139, 253, 0.24) !important;
+}
+
+html.dark .text-blue-900,
+html.dark .text-blue-700,
+html.dark .text-blue-600 {
+  color: #93c5fd !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-100 {
+  background-color: rgba(217, 149, 34, 0.14) !important;
+  border-color: rgba(217, 149, 34, 0.28) !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-700,
+html.dark .text-amber-600 {
+  color: #fcd34d !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100 {
+  background-color: rgba(47, 158, 115, 0.14) !important;
+  border-color: rgba(47, 158, 115, 0.28) !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .bg-rose-50 {
+  background-color: rgba(225, 79, 86, 0.14) !important;
+  border-color: rgba(225, 79, 86, 0.28) !important;
+}
+
+html.dark .text-rose-900,
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af !important;
+}
+
+html.dark .bg-violet-100,
+html.dark .bg-indigo-100 {
+  background-color: var(--color-primary-soft) !important;
+}
+
+html.dark .text-violet-700,
+html.dark .text-violet-600,
+html.dark .text-indigo-700,
+html.dark .text-indigo-600 {
+  color: #6ee7b7 !important;
+}
+
+/* Recharts dark-mode tick & grid legibility */
+html.dark .recharts-cartesian-grid line {
+  stroke: #272d29 !important;
+}
+
+html.dark .recharts-text {
+  fill: #9aa39d !important;
+}
+
+/* --------------------------------------------------------------------------
+   Keyboard Shortcut Hint & Help Overlay (injected by ux-polish.js)
+   -------------------------------------------------------------------------- */
+.ss-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--surface-card-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  box-shadow: 0 1px 0 var(--border-subtle);
+}
+
+.ss-shortcut-trigger {
+  margin-top: 0.5rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ss-shortcut-trigger:hover {
+  background: var(--surface-card-subtle);
+  color: var(--text-main);
+}
+
+.ss-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(16, 18, 17, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ss-modal-card {
+  width: 100%;
+  max-width: 24rem;
+  background: var(--surface-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.35);
+  padding: 1.25rem;
+}
+
+.ss-modal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+.ss-modal-row:last-child {
+  border-bottom: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   Hero Bank + Cashflow Breakdown Pill
+   -------------------------------------------------------------------------- */
+.ss-hero-breakdown {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin-top: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  font-size: 0.74rem;
+  color: rgba(245, 244, 239, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-hero-breakdown strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Realistic Egyptian Physical Bank Cards (ISO 7810 ID-1 Proportions)
+   -------------------------------------------------------------------------- */
+.ss-eg-bank-picker {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.575rem;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-card-subtle);
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+html.dark .ss-eg-bank-picker {
+  background-color: #121513;
+  color: var(--text-main);
+  border-color: var(--border-strong);
+}
+
+.ss-real-card {
+  position: relative !important;
+  min-height: 196px !important;
+  padding: 1.2rem 1.3rem !important;
+  border-radius: 1rem !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #f8f8f6 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  overflow: visible !important;
+  perspective: 1600px !important;
+  cursor: default !important;
+}
+
+/* Rigid front card surface that flips in lockstep with the front content */
+.ss-card-front-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, #172621 0%, #0e1714 100%);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ss-card-front-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 40%, transparent 56%);
+  pointer-events: none;
+}
+
+.ss-card-front-bg::after {
+  content: "";
+  position: absolute;
+  right: -36px;
+  top: -36px;
+  width: 150px;
+  height: 150px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+/* Authentic Egyptian Bank Themes applied to the rigid front card surface */
+.ss-real-card[data-eg-bank="cib"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #0b2a5b 0%, #164c9e 55%, #091f44 100%);
+  border-color: rgba(147, 197, 253, 0.25);
+}
+
+.ss-real-card[data-eg-bank="nbe"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #004e36 0%, #003826 60%, #002418 100%);
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.ss-real-card[data-eg-bank="banquemisr"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #741225 0%, #a11c34 52%, #4f0a17 100%);
+  border-color: rgba(234, 179, 8, 0.3);
+}
+
+.ss-real-card[data-eg-bank="qnb"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #1a1446 0%, #2e2470 55%, #110d30 100%);
+  border-color: rgba(196, 181, 253, 0.24);
+}
+
+.ss-real-card[data-eg-bank="alexbank"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #162330 0%, #23384a 60%, #9a4414 135%);
+  border-color: rgba(251, 146, 60, 0.28);
+}
+
+.ss-real-card[data-eg-bank="aaib"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #16171a 0%, #2a2721 60%, #121214 100%);
+  border-color: rgba(212, 175, 55, 0.34);
+}
+
+.ss-real-card[data-eg-bank="bdc"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #12264a 0%, #1f4178 58%, #0e1d38 100%);
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+.ss-real-card[data-eg-bank="hsbc"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #19191d 0%, #2a2a30 68%, #7a0912 135%);
+  border-color: rgba(239, 68, 68, 0.26);
+}
+
+.ss-real-card[data-eg-bank="adib"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #0b364d 0%, #14597a 58%, #082738 100%);
+  border-color: rgba(186, 230, 253, 0.24);
+}
+
+.ss-real-card[data-eg-bank="faisal"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #0d3a2a 0%, #175c43 58%, #09281d 100%);
+  border-color: rgba(167, 243, 208, 0.24);
+}
+
+.ss-real-card[data-eg-bank="telda"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #121316 0%, #23262c 60%, #0d0e11 100%);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.ss-real-card[data-eg-bank="instapay"] > .ss-card-front-bg {
+  background: linear-gradient(135deg, #132d33 0%, #14533c 60%, #0d2126 100%);
+  border-color: rgba(94, 224, 170, 0.28);
+}
+
+/* Override inner React text & borders inside realistic bank cards */
+.ss-real-card h4 {
+  color: #ffffff !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.ss-real-card span.uppercase {
+  color: rgba(255, 255, 255, 0.72) !important;
+  background: rgba(255, 255, 255, 0.11);
+  padding: 0.14rem 0.45rem;
+  border-radius: 9999px;
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  font-size: 0.62rem !important;
+  letter-spacing: 0.08em !important;
+}
+
+.ss-real-card .font-mono {
+  color: rgba(255, 255, 255, 0.88) !important;
+  font-size: 0.84rem !important;
+  letter-spacing: 0.16em !important;
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.ss-real-card .border-t {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  margin-top: 0.75rem !important;
+  padding-top: 0.65rem !important;
+}
+
+.ss-real-card .text-slate-400 {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.ss-real-card .text-emerald-600,
+.ss-real-card .dark\:text-emerald-400 {
+  color: #ffffff !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ss-real-card button[aria-label^="Remove"] {
+  color: rgba(255, 255, 255, 0.75) !important;
+  background: rgba(0, 0, 0, 0.25) !important;
+  border-radius: 0.45rem !important;
+  padding: 0.3rem !important;
+}
+
+.ss-real-card button[aria-label^="Remove"]:hover {
+  color: #ffffff !important;
+  background: rgba(220, 38, 38, 0.75) !important;
+}
+
+.ss-card-chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.65rem 0 0.35rem;
+  position: relative;
+  z-index: 1;
+}
+
+.ss-card-chip-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ss-card-network {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ss-bank-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  margin-right: 0.45rem;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Separated Bank Chips in Dashboard Hero & Mini-Cards in Sidebar Widget
+   -------------------------------------------------------------------------- */
+.ss-hero-banks-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.ss-hero-bank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.74rem;
+  color: rgba(245, 244, 239, 0.88);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-hero-bank-chip strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ss-dash-bank-row {
+  border: 1px solid var(--border-subtle) !important;
+  background-color: var(--surface-card-subtle) !important;
+  border-radius: 0.65rem !important;
+  padding: 0.65rem 0.75rem !important;
+  border-left-width: 3px !important;
+  margin-bottom: 0.5rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   Multi-Job Salaries Panel on /profile
+   -------------------------------------------------------------------------- */
+.ss-jobs-panel {
+  margin-top: 0.65rem;
+  padding: 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card-subtle);
+}
+
+.ss-jobs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.ss-jobs-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.ss-jobs-total {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-job-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.55rem;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 0.45rem;
+}
+
+.ss-job-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.ss-job-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+  line-height: 1.35;
+}
+
+.ss-job-salary {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-job-remove {
+  background: transparent;
+  border: none;
+  color: var(--text-subtle);
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  border-radius: 0.3rem;
+}
+
+.ss-job-remove:hover {
+  color: var(--color-danger);
+  background: rgba(192, 57, 43, 0.1);
+}
+
+.ss-job-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.ss-job-form input {
+  width: 100%;
+  font-size: 0.76rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text-main);
+}
+
+.ss-job-form-row {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.ss-job-add-btn {
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--color-primary);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ss-job-add-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Interactive Bank Card: True Rigid 3D Hover-Flip (Desktop) & Tap Popup (Mobile)
+   -------------------------------------------------------------------------- */
+.ss-dash-bank-row,
+.ss-hero-bank-chip[data-ss-bank-id] {
+  cursor: pointer !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.ss-dash-bank-row:hover {
+  transform: translateX(2px);
+}
+
+.ss-real-card > :not(.ss-card-back-face):not(.ss-card-front-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.ss-real-card > :not(.ss-card-back-face) {
+  transition: transform 1.05s cubic-bezier(0.45, 0.05, 0.2, 1) 0.08s;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-origin: center center;
+  transform: rotateY(0deg) scale(1);
+  will-change: transform;
+}
+
+.ss-card-back-face {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 1rem;
+  border: 1px solid rgba(229, 201, 139, 0.24);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(229, 201, 139, 0.1) 0%, transparent 52%),
+    radial-gradient(circle at 0% 100%, rgba(47, 158, 115, 0.12) 0%, transparent 52%),
+    linear-gradient(155deg, #161b19 0%, #0b0e0d 100%);
+  box-shadow: 0 26px 54px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #f4f3ee;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-origin: center center;
+  transform: rotateY(-180deg) scale(1);
+  pointer-events: none;
+  transition: transform 1.05s cubic-bezier(0.45, 0.05, 0.2, 1) 0.08s;
+  will-change: transform;
+  overflow: hidden;
+}
+
+/* Desktop hover: 3D flip disabled */
+.ss-card-back-face {
+  display: none !important;
+}
+
+/* Silky Modal Entrance Animations */
+@keyframes ssBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ssModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ss-modal-backdrop {
+  animation: ssBackdropIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ss-modal-card,
+.ss-card-tx-modal {
+  animation: ssModalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ss-card-back-tx {
+  transition: background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ss-card-back-tx:hover {
+  background: rgba(255, 255, 255, 0.09);
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-real-card > :not(.ss-card-back-face),
+  .ss-card-back-face,
+  .ss-modal-backdrop,
+  .ss-modal-card,
+  .ss-card-tx-modal {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile / touch view: tap card to open popup instead of hover-flip */
+@media (max-width: 767px), (hover: none) {
+  .ss-real-card {
+    cursor: pointer !important;
+  }
+
+  .ss-card-back-face {
+    display: none !important;
+  }
+}
+
+.ss-card-back-stripe {
+  height: 30px;
+  background: linear-gradient(90deg, #070908 0%, #121715 50%, #070908 100%);
+  border-bottom: 1px solid rgba(229, 201, 139, 0.22);
+  padding: 0 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e5c98b;
+  flex-shrink: 0;
+}
+
+.ss-card-back-body {
+  flex: 1;
+  padding: 0.55rem 0.85rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ss-card-back-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-card-back-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 0;
+}
+
+.ss-card-back-tx {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.38rem;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ss-card-back-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ss-card-back-action {
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.38rem;
+  font-size: 0.67rem;
+  font-weight: 600;
+  background: #2f9e73;
+  color: #0b1611;
+  border: none;
+  cursor: pointer;
+}
+
+.ss-card-back-action:hover {
+  background: #3bb384;
+}
+
+.ss-card-back-remove {
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.38rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  background: rgba(220, 38, 38, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  cursor: pointer;
+}
+
+.ss-card-back-remove:hover {
+  background: rgba(220, 38, 38, 0.4);
+  color: #ffffff;
+}
+
+.ss-hero-bank-chip[data-ss-bank-id]:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.ss-card-tx-modal {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: 0 24px 60px -14px rgba(0, 0, 0, 0.48);
+  overflow: hidden;
+}
+
+.ss-card-tx-header {
+  padding: 1.15rem 1.3rem;
+  color: #ffffff;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ss-card-tx-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--surface-card-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ss-card-tx-stat {
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.ss-card-tx-stat-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ss-card-tx-stat-val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-card-tx-form {
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ss-dir-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  padding: 0.2rem;
+  border-radius: 0.55rem;
+  background: var(--surface-card-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.ss-dir-btn {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.42rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ss-dir-btn.active-send {
+  background: #c0392b;
+  color: #ffffff;
+}
+
+.ss-dir-btn.active-receive {
+  background: #14533c;
+  color: #ffffff;
+}
+
+.ss-card-tx-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.25rem 0.4rem;
+}
+
+.ss-tx-filter-pill {
+  padding: 0.28rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card-subtle);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ss-tx-filter-pill.active {
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-primary);
+}
+
+.ss-card-tx-list {
+  padding: 0.45rem 1.25rem 1.15rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 110px;
+}
+
+.ss-card-tx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card-subtle);
+  margin-bottom: 0.45rem;
+}
+
+.ss-tx-badge-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.14rem 0.45rem;
+  border-radius: 9999px;
+  background: rgba(21, 115, 71, 0.14);
+  color: #157347;
+}
+
+html.dark .ss-tx-badge-in {
+  background: rgba(47, 158, 115, 0.18);
+  color: #6ee7b7;
+}
+
+.ss-tx-badge-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.14rem 0.45rem;
+  border-radius: 9999px;
+  background: rgba(192, 57, 43, 0.13);
+  color: #c0392b;
+}
+
+html.dark .ss-tx-badge-out {
+  background: rgba(225, 79, 86, 0.18);
+  color: #fda4af;
+}
