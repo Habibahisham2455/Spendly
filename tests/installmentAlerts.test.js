@@ -98,3 +98,29 @@ describe('getDueInstallmentAlerts', () => {
     expect(alert.message).toBe('"Rent" is 1 day overdue (2,000 EGP)');
   });
 
+
+  it('does not repeat an alert that was already shown', () => {
+    const first = getDueInstallmentAlerts([make()], { today: TODAY });
+    const again = getDueInstallmentAlerts([make()], {
+      today: TODAY,
+      alreadyAlerted: first.map((a) => a.key),
+    });
+    expect(again).toEqual([]);
+  });
+
+  it('repeats the overdue reminder on a new day but not twice on the same day', () => {
+    const inst = make({ endDate: '2026-12-17' });
+    const day1 = getDueInstallmentAlerts([inst], { today: TODAY });
+    const sameDay = getDueInstallmentAlerts([inst], {
+      today: TODAY,
+      alreadyAlerted: day1.map((a) => a.key),
+    });
+    const nextDay = getDueInstallmentAlerts([inst], {
+      today: new Date(2026, 11, 21),
+      alreadyAlerted: day1.map((a) => a.key),
+    });
+    expect(sameDay).toEqual([]);
+    expect(nextDay).toHaveLength(1);
+    expect(nextDay[0].daysLate).toBe(4);
+  });
+
