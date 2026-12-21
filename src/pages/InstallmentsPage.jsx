@@ -1,6 +1,7 @@
 import { useState, useContext, useMemo, useRef } from 'react';
 import { CreditCard, AlertTriangle, Bell } from 'lucide-react';
 import { FinanceContext } from '../context/FinanceContext';
+import { useToast } from '../components/ui/Toast';
 import PageHeader from '../components/layout/PageHeader';
 import InstallmentCalendar from '../components/InstallmentCalendar';
 import InstallmentCard from '../components/InstallmentCard';
@@ -9,14 +10,14 @@ import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 
 const ALERT_OPTIONS = [
-  { value: 1, label: '1 day before' },
-  { value: 3, label: '3 days before' },
-  { value: 7, label: '1 week before' },
-  { value: 14, label: '2 weeks before' },
-  { value: 30, label: '1 month before' },
+  { value: 1, label: '1 day' },
+  { value: 3, label: '3 days' },
+  { value: 7, label: '1 week' },
+  { value: 14, label: '2 weeks' },
+  { value: 30, label: '1 month' },
 ];
 
-const EMPTY_FORM = { title: '', amount: '', endDate: '', alertDays: 7 };
+const EMPTY_FORM = { title: '', amount: '', endDate: '', alertDaysList: [7] };
 
 function daysRemaining(endDate) {
   const now = new Date();
@@ -75,20 +76,52 @@ function InstallmentFormFields({ form, onChange }) {
       </div>
 
       <div>
-        <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-          Alert Duration (Before Due Date)
-        </label>
-        <select
-          value={form.alertDays}
-          onChange={(e) => onChange({ ...form, alertDays: Number(e.target.value) })}
-          className={inputClass}
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-[11px] font-semibold text-slate-400">
+            Alerts (Before Due Date)
+          </label>
+          <span className="text-[10px] font-bold text-[#8C52FF]">
+            {(form.alertDaysList || [7]).length} selected
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-label="Alert durations"
+          className="flex flex-wrap gap-1.5"
         >
-          {ALERT_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          {ALERT_OPTIONS.map((opt) => {
+            const list = form.alertDaysList || [7];
+            const isSelected = list.includes(opt.value);
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => {
+                  if (isSelected) {
+                    if (list.length === 1) return; // keep at least 1 alert
+                    onChange({
+                      ...form,
+                      alertDaysList: list.filter((v) => v !== opt.value),
+                    });
+                  } else {
+                    onChange({
+                      ...form,
+                      alertDaysList: [...list, opt.value].sort((a, b) => b - a),
+                    });
+                  }
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-brand-gradient text-white border-transparent shadow-sm'
+                    : 'bg-[var(--bg-page)] border-[var(--border-subtle)] text-slate-500 hover:text-[var(--text-main)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </>
   );
@@ -96,6 +129,7 @@ function InstallmentFormFields({ form, onChange }) {
 
 export default function InstallmentsPage() {
   const { installments, dispatch } = useContext(FinanceContext);
+  const { showToast } = useToast();
   const calendarRef = useRef(null);
 
   // ── Add form state ────────────────────────────────────────
@@ -114,31 +148,44 @@ export default function InstallmentsPage() {
   const handleAdd = (e) => {
     e.preventDefault();
     if (!addForm.title.trim() || !addForm.amount || !addForm.endDate) return;
+    const alertDaysList =
+      Array.isArray(addForm.alertDaysList) && addForm.alertDaysList.length > 0
+        ? [...addForm.alertDaysList].sort((a, b) => b - a)
+        : [7];
     dispatch({
       type: 'ADD_INSTALLMENT',
       payload: {
         title: addForm.title.trim(),
         amount: Number(addForm.amount),
         endDate: addForm.endDate,
-        alertDays: Number(addForm.alertDays) || 7,
+        alertDays: Math.max(...alertDaysList),
+        alertDaysList,
       },
     });
     setAddForm(EMPTY_FORM);
   };
 
   const handleOpenEdit = (inst) => {
+    const alertDaysList =
+      Array.isArray(inst.alertDaysList) && inst.alertDaysList.length > 0
+        ? [...inst.alertDaysList].sort((a, b) => b - a)
+        : [Number(inst.alertDays) || 7];
     setEditingId(inst.id);
     setEditForm({
       title: inst.title,
       amount: String(inst.amount),
       endDate: inst.endDate,
-      alertDays: Number(inst.alertDays) || 7,
+      alertDaysList,
     });
   };
 
   const handleSaveEdit = (e) => {
     e.preventDefault();
     if (!editingId || !editForm.title.trim() || !editForm.amount || !editForm.endDate) return;
+    const alertDaysList =
+      Array.isArray(editForm.alertDaysList) && editForm.alertDaysList.length > 0
+        ? [...editForm.alertDaysList].sort((a, b) => b - a)
+        : [7];
     dispatch({
       type: 'UPDATE_INSTALLMENT',
       payload: {
@@ -146,7 +193,8 @@ export default function InstallmentsPage() {
         title: editForm.title.trim(),
         amount: Number(editForm.amount),
         endDate: editForm.endDate,
-        alertDays: Number(editForm.alertDays) || 7,
+        alertDays: Math.max(...alertDaysList),
+        alertDaysList,
       },
     });
     // If calendar is currently inspecting the old date, jump to the updated date
@@ -160,7 +208,17 @@ export default function InstallmentsPage() {
   };
 
   const handleMarkPaid = (id) => {
+    const inst = installments.find((item) => item.id === id);
     dispatch({ type: 'MARK_INSTALLMENT_PAID', payload: id });
+    if (inst) {
+      showToast(`Marked "${inst.title}" as paid`, 'success', {
+        label: 'Mark Unpaid',
+        onUndo: () => {
+          dispatch({ type: 'MARK_INSTALLMENT_UNPAID', payload: id });
+          showToast(`Reverted "${inst.title}" to unpaid`, 'info');
+        },
+      });
+    }
   };
 
   const handleDelete = (id) => {
@@ -177,13 +235,17 @@ export default function InstallmentsPage() {
     calendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
-  // ── Alerts respecting each installment's configured alertDays ──
+  // ── Alerts respecting each installment's configured alertDaysList ──
   const alerts = useMemo(() => {
     const result = [];
     for (const inst of installments) {
       if (inst.status === 'paid') continue;
       const days = daysRemaining(inst.endDate);
-      const alertWindow = Number(inst.alertDays) || 7;
+      const alertList =
+        Array.isArray(inst.alertDaysList) && inst.alertDaysList.length > 0
+          ? inst.alertDaysList
+          : [Number(inst.alertDays) || 7];
+      const alertWindow = Math.max(...alertList);
 
       if (days < 0) {
         result.push({

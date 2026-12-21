@@ -5,8 +5,7 @@ import { useFinance } from '../hooks/useFinance';
 import {
   getMonthlyTotals,
   getByCategory,
-  getMonthCalendarStats,
-  calculateRoutineMonthlyExpense,
+  getRoutineMonthSummary,
 } from '../utils/calculations';
 import { getCategoryAlerts, getBudgetStatus } from '../utils/budget';
 import { getInsights } from '../utils/insights';
@@ -34,23 +33,21 @@ export default function DashboardPage() {
   const year = now.getFullYear();
   const month = now.getMonth() + 1;
 
-  const { income, expenses, balance } = getMonthlyTotals(transactions, year, month);
+  const { income, expenses } = getMonthlyTotals(transactions, year, month);
+  const bankTotal = bankAccounts.reduce((sum, acc) => sum + (Number(acc.balance) || 0), 0);
+  const cardExpensesTotal = transactions.reduce(
+      (sum, tx) =>
+        sum +
+        (tx.type === 'expense' && tx.paymentMethod === 'card'
+          ? Number(tx.amount) || 0
+          : 0),
+      0
+    );
+  const balance = bankTotal - cardExpensesTotal;
 
-  // Month stats & 5-day work vs 2-day vacation calculation
-  const stats = getMonthCalendarStats(year, month);
-  const dailyWorkCost = routineExpenses
-    .filter((r) => r.days?.length === 5 && r.days?.every((d) => d >= 1 && d <= 5))
-    .reduce((sum, r) => sum + r.cost, 0);
-  const dailyVacationCost = routineExpenses
-    .filter((r) => r.days?.length === 2 && r.days?.every((d) => d === 0 || d === 6))
-    .reduce((sum, r) => sum + r.cost, 0);
-
-  const routineProjection = calculateRoutineMonthlyExpense({
-    workdayDailyCost: dailyWorkCost,
-    weekendDailyCost: dailyVacationCost,
-    year,
-    month,
-  });
+  // Month stats & current-month routine projection (weekly + once-per-month)
+  const { stats, routineSummary: routineProjection, scheduleTotals } =
+    getRoutineMonthSummary(routineExpenses, year, month, year, month);
 
   // Current month transactions
   const currentMonthTx = transactions.filter((tx) => {
@@ -88,16 +85,6 @@ export default function DashboardPage() {
       <PageHeader
         title="Dashboard"
         subtitle={`Summary for ${monthNames[month - 1]} ${year}`}
-        actions={
-          <Button
-            variant="primary"
-            size="md"
-            icon={Plus}
-            onClick={() => setIsQuickAddOpen(true)}
-          >
-            Add Transaction
-          </Button>
-        }
       />
 
       {/* Over-budget alerts */}
@@ -189,8 +176,8 @@ export default function DashboardPage() {
                         item.status === 'danger'
                           ? 'bg-rose-500'
                           : item.status === 'warning'
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
+                            ? 'bg-amber-500'
+                            : 'bg-emerald-500'
                       }
                       height="sm"
                     />
@@ -287,7 +274,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] font-bold">
                 <span className="text-slate-500">Month Projected Total:</span>
                 <span className="text-sm font-black text-[#8C52FF]">
-                  {formatCurrency(routineProjection.monthlyProjectedTotal)}
+                  {formatCurrency(scheduleTotals.grandTotal)}
                 </span>
               </div>
             </div>

@@ -11,12 +11,20 @@ function daysRemaining(endDate) {
   return Math.ceil((due - today) / (1000 * 60 * 60 * 24));
 }
 
-function formatAlertLabel(alertDays) {
+function formatSingleAlert(alertDays) {
   const days = Number(alertDays) || 7;
-  if (days === 7) return '1 week before';
-  if (days === 14) return '2 weeks before';
-  if (days === 30) return '1 month before';
-  return `${days} day${days === 1 ? '' : 's'} before`;
+  if (days === 7) return '1 week';
+  if (days === 14) return '2 weeks';
+  if (days === 30) return '1 month';
+  return `${days} day${days === 1 ? '' : 's'}`;
+}
+
+function formatAlertsLabel(alertDaysList, fallbackAlertDays) {
+  const list =
+    Array.isArray(alertDaysList) && alertDaysList.length > 0
+      ? [...alertDaysList].sort((a, b) => b - a)
+      : [Number(fallbackAlertDays) || 7];
+  return `${list.map(formatSingleAlert).join(', ')} before`;
 }
 
 export default function InstallmentCard({
@@ -27,19 +35,22 @@ export default function InstallmentCard({
   onSelectOnCalendar,
   isSelectedOnCalendar = false,
 }) {
-  const { id, title, amount, endDate, status, alertDays = 7 } = installment;
+  const { id, title, amount, endDate, status, alertDays = 7, alertDaysList } = installment;
   const isPaid = status === 'paid';
   const days = daysRemaining(endDate);
-  const alertWindow = Number(alertDays) || 7;
+  const alertWindow =
+    Array.isArray(alertDaysList) && alertDaysList.length > 0
+      ? Math.max(...alertDaysList)
+      : Number(alertDays) || 7;
   const isOverdue = !isPaid && days < 0;
-  const isUrgent = !isPaid && days >= 0 && days <= 7;
-  const isWarning = !isPaid && days > 7 && days <= alertWindow;
+  const isDueToday = !isPaid && days === 0;
+  const isNearToPay = !isPaid && days > 0 && days <= Math.max(alertWindow, 7);
 
-  let borderColor = 'border-[var(--border-subtle)]';
+  let borderColor = 'border-[#8C52FF]/35';
   if (isSelectedOnCalendar) borderColor = 'border-[#8C52FF] ring-2 ring-[#8C52FF]/20';
-  else if (isPaid) borderColor = 'border-emerald-500/40';
-  else if (isOverdue || isUrgent) borderColor = 'border-red-500/40';
-  else if (isWarning) borderColor = 'border-amber-500/40';
+  else if (isPaid) borderColor = 'border-emerald-500/50 bg-emerald-500/[0.03]';
+  else if (isOverdue || isDueToday) borderColor = 'border-red-500/50 bg-red-500/[0.03]';
+  else if (isNearToPay) borderColor = 'border-amber-500/50 bg-amber-500/[0.03]';
 
   return (
     <div
@@ -65,19 +76,29 @@ export default function InstallmentCard({
 
         {/* Status badge */}
         {isPaid ? (
-          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
             <Check className="w-3 h-3" />
             PAID
           </span>
         ) : isOverdue ? (
-          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-red-500/15 text-red-500">
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-red-500/15 text-red-600 dark:text-red-400">
             <AlertTriangle className="w-3 h-3" />
-            OVERDUE
+            OVERDUE ({Math.abs(days)}d)
+          </span>
+        ) : isDueToday ? (
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-red-500/15 text-red-600 dark:text-red-400">
+            <AlertTriangle className="w-3 h-3" />
+            DUE TODAY
+          </span>
+        ) : isNearToPay ? (
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+            <Bell className="w-3 h-3" />
+            NEAR TO PAY ({days}d left)
           </span>
         ) : (
-          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400">
+          <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-[#8C52FF]/15 text-[#7038E8] dark:text-[#B794FF]">
             <Clock className="w-3 h-3" />
-            {days === 0 ? 'Due today' : `${days}d left`}
+            UPCOMING ({days}d left)
           </span>
         )}
       </div>
@@ -93,7 +114,7 @@ export default function InstallmentCard({
         </span>
         <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400">
           <Bell className="w-3 h-3 text-[#8C52FF]" />
-          Alert: {formatAlertLabel(alertWindow)}
+          Alert: {formatAlertsLabel(alertDaysList, alertWindow)}
         </span>
       </div>
 
