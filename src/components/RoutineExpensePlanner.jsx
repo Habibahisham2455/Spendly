@@ -17,7 +17,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { useFinance } from '../hooks/useFinance';
-import { useToast } from '../components/ui/Toast';
+import { useToast } from './ui/Toast';
 import { CATEGORIES, getCategoryMeta } from '../data/categories';
 import {
   getRoutinesForMonth,
@@ -738,11 +738,10 @@ export default function RoutineExpensePlanner() {
                       setPaymentMethod('cash');
                       setBankAccountId('');
                     }}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      paymentMethod === 'cash'
+                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${paymentMethod === 'cash'
                         ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
                         : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[var(--text-main)]'
-                    }`}
+                      }`}
                   >
                     <Banknote className="w-4 h-4" />
                     <span>Cash</span>
@@ -750,11 +749,10 @@ export default function RoutineExpensePlanner() {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('card')}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      paymentMethod === 'card'
+                    className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${paymentMethod === 'card'
                         ? 'bg-[#8C52FF]/15 border-[#8C52FF] text-[#7038E8] dark:text-[#B794FF]'
                         : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[var(--text-main)]'
-                    }`}
+                      }`}
                   >
                     <CreditCard className="w-4 h-4" />
                     <span>Card</span>

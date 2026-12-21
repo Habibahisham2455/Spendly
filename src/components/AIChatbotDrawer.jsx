@@ -219,22 +219,20 @@ export default function AIChatbotDrawer({ isOpen, onClose }) {
                 className={`flex gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
               >
                 <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${
-                    isUser
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${isUser
                       ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
                       : 'bg-brand-gradient text-white shadow-sm'
-                  }`}
+                    }`}
                 >
                   {isUser ? <User className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
                 </div>
 
                 <div className="max-w-[80%] space-y-1">
                   <div
-                    className={`p-3 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed shadow-sm ${
-                      isUser
+                    className={`p-3 rounded-2xl text-xs sm:text-sm whitespace-pre-line leading-relaxed shadow-sm ${isUser
                         ? 'bg-brand-gradient text-white rounded-tr-none'
                         : 'bg-slate-100 dark:bg-slate-800 text-[var(--text-main)] border border-[var(--border-subtle)] rounded-tl-none'
-                    }`}
+                      }`}
                   >
                     {msg.text}
                   </div>
