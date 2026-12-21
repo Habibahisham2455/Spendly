@@ -36,3 +36,21 @@ function getAlertWindows(inst) {
 }
 
 const dayWord = (n) => (n === 1 ? 'day' : 'days');
+
+export function getDueInstallmentAlerts(installments, options = {}) {
+  const { today = new Date(), alreadyAlerted = [], currency = 'EGP' } = options;
+  if (!Array.isArray(installments)) return [];
+
+  const seen = new Set(alreadyAlerted);
+  const todayKey = toDateKey(today);
+  const alerts = [];
+
+  for (const inst of installments) {
+    if (!inst || inst.status === 'paid') continue;
+
+    const daysLeft = daysUntil(inst.endDate, today);
+    if (daysLeft === null) continue;
+  }
+
+  return alerts;
+}
