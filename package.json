@@ -1,14 +1,38 @@
 {
-  "name": "smartspend-workspace",
+  "name": "smartspend-ai",
   "private": true,
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "start": "node server.mjs",
-    "backend": "python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000",
-    "dev": "npm --prefix SmartSpend-AI run dev --",
-    "build": "npm --prefix SmartSpend-AI run build",
-    "lint": "npm --prefix SmartSpend-AI run lint",
-    "preview": "npm --prefix SmartSpend-AI run preview --",
-    "test": "npm --prefix SmartSpend-AI test --",
-    "test:watch": "npm --prefix SmartSpend-AI run test:watch --"
+    "backend": "python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000"
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
