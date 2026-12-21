@@ -1,0 +1,25 @@
+// Decides which installments need an alert right now.
+// Pure logic only: no React, no sound, no notifications. That keeps it easy to test.
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_WINDOW = 7;
+
+/** Local date as 'YYYY-MM-DD' (used to make "once per day" keys). */
+export function toDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Whole days from today until endDate ('YYYY-MM-DD').
+ * 0 = due today, negative = overdue, null = missing or invalid date.
+ */
+export function daysUntil(endDate, today = new Date()) {
+  if (typeof endDate !== 'string') return null;
+  const due = new Date(`${endDate.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(due.getTime())) return null;
+  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((due.getTime() - todayUtc) / DAY_MS);
+}
