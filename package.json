@@ -1,0 +1,14 @@
+{
+  "name": "smartspend-workspace",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "backend": "python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000",
+    "dev": "npm --prefix SmartSpend-AI run dev --",
+    "build": "npm --prefix SmartSpend-AI run build",
+    "lint": "npm --prefix SmartSpend-AI run lint",
+    "preview": "npm --prefix SmartSpend-AI run preview --",
+    "test": "npm --prefix SmartSpend-AI test --",
+    "test:watch": "npm --prefix SmartSpend-AI run test:watch --"
+  }
+}

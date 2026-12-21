@@ -8,13 +8,23 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
+from logic.bank_sms_parser import parse_bank_sms
 from logic.budget import get_budget_status, get_category_alerts
-
-from logic.installments import get_installment_alerts
-
 from logic.chatbot import generate_chatbot_reply
+from logic.calculations import (
+    calculate_recurring_schedule_expense,
+    calculate_routine_monthly_expense,
+    get_balance,
+    get_by_category,
+    get_month_calendar_stats,
+    get_monthly_totals,
+    get_routines_for_month,
+)
+from logic.goals import get_goal_progress, get_months_to_goal, is_goal_met
+from logic.insights import get_insights
+from logic.installments import get_installment_alerts
 
 DATA_FILE = Path(__file__).parent / "data.json"
 
@@ -48,7 +58,13 @@ app = FastAPI(title="SmartSpend AI API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        "http://127.0.0.1:5000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -85,7 +101,33 @@ class RoutineCreate(BaseModel):
     title: str = Field(..., min_length=1)
     category: str = Field(..., min_length=1)
     cost: float = Field(..., gt=0)
-    days: list[int] = Field(..., min_length=1)
+    frequency: Literal["weekly", "monthly"] = "weekly"
+    times: int = Field(default=1, ge=0)
+    timesPerMonth: int = Field(default=0, ge=0)
+    days: list[int] = Field(default_factory=list)
+    year: int | None = None
+    month: int | None = Field(default=None, ge=1, le=12)
+
+    @model_validator(mode="after")
+    def validate_schedule(self):
+        if self.frequency == "weekly":
+            if self.times == 0 and self.timesPerMonth == 0:
+                raise ValueError("Set at least 1 time per day or 1 time per month.")
+            if self.times > 0 and not self.days:
+                raise ValueError("Weekly routines with times > 0 require at least one day of the week.")
+        return self
+
+
+class RoutineUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1)
+    category: str | None = Field(default=None, min_length=1)
+    cost: float | None = Field(default=None, gt=0)
+    frequency: Literal["weekly", "monthly"] | None = None
+    times: int | None = Field(default=None, ge=0)
+    timesPerMonth: int | None = Field(default=None, ge=0)
+    days: list[int] | None = None
+    year: int | None = None
+    month: int | None = Field(default=None, ge=1, le=12)
 
 
 class BankAccountCreate(BaseModel):
@@ -118,11 +160,6 @@ class InstallmentUpdate(BaseModel):
     endDate: str | None = Field(default=None, min_length=10, max_length=10)
     alertDays: int | None = Field(default=None, ge=1, le=90)
 
-class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1)
-    year: int | None = None
-    month: int | None = None
-    use_grok: bool = True
 
 # ─── Routes ───────────────────────────────────────────────────────────────────
 
@@ -215,11 +252,39 @@ def delete_goal(goal_id: str):
 @app.post("/api/routines")
 def add_routine(payload: RoutineCreate):
     store = load_store()
+    today = date.today()
     routine = payload.model_dump()
     routine["id"] = str(uuid.uuid4())
+    if routine.get("year") is None:
+        routine["year"] = today.year
+    if routine.get("month") is None:
+        routine["month"] = today.month
+    if routine["frequency"] == "monthly":
+        routine["days"] = []
     store["routineExpenses"].append(routine)
     save_store(store)
     return routine
+
+
+@app.patch("/api/routines/{routine_id}")
+def update_routine(routine_id: str, payload: RoutineUpdate):
+    store = load_store()
+    updates = payload.model_dump(exclude_none=True)
+    for r in store["routineExpenses"]:
+        if r["id"] == routine_id:
+            r.update(updates)
+            if r.get("frequency") == "monthly":
+                r["days"] = []
+            elif r.get("frequency", "weekly") == "weekly":
+                r_times = r.get("times") if r.get("times") is not None else 1
+                r_tpm = r.get("timesPerMonth") or 0
+                if r_times == 0 and r_tpm == 0:
+                    raise HTTPException(status_code=422, detail="Set at least 1 time per day or 1 time per month.")
+                if r_times > 0 and not r.get("days"):
+                    raise HTTPException(status_code=422, detail="Weekly routines require at least one day.")
+            save_store(store)
+            return r
+    raise HTTPException(status_code=404, detail="Routine expense not found")
 
 
 @app.delete("/api/routines/{routine_id}")
@@ -267,27 +332,55 @@ def get_dashboard(year: int | None = None, month: int | None = None):
     txs = store["transactions"]
     budgets = store["budgets"]
     goals = store["goals"]
-    routines = store["routineExpenses"]
+    routines = get_routines_for_month(store["routineExpenses"], y, m)
 
     month_tx = [
         t for t in txs
         if str(t.get("date", "")).startswith(f"{y:04d}-{m:02d}")
     ]
 
+    weekly_routines = [r for r in routines if r.get("frequency", "weekly") == "weekly"]
     workday_daily = sum(
-        r["cost"] for r in routines if len(r["days"]) == 5 and all(1 <= d <= 5 for d in r["days"])
+        r["cost"] * (max(0, int(r["times"])) if r.get("times") is not None else 1)
+        for r in weekly_routines
+        if len(r.get("days", [])) == 5 and all(1 <= d <= 5 for d in r["days"])
     )
     weekend_daily = sum(
-        r["cost"] for r in routines if len(r["days"]) == 2 and all(d in (0, 6) for d in r["days"])
+        r["cost"] * (max(0, int(r["times"])) if r.get("times") is not None else 1)
+        for r in weekly_routines
+        if len(r.get("days", [])) == 2 and all(d in (0, 6) for d in r["days"])
     )
 
     return {
         "year": y,
         "month": m,
+        "totals": get_monthly_totals(txs, y, m),
+        "overallBalance": get_balance(txs),
+        "byCategory": get_by_category(month_tx),
         "budgetStatus": get_budget_status(txs, budgets, y, m),
         "alerts": get_category_alerts(txs, budgets, y, m),
+        "insights": get_insights(txs, budgets, goals, y, m),
+        "calendarStats": get_month_calendar_stats(y, m),
+        "routineProjection": calculate_routine_monthly_expense(workday_daily, weekend_daily, y, m),
+        "scheduleTotals": calculate_recurring_schedule_expense(routines, y, m),
+        "goals": [
+            {
+                **g,
+                "progress": get_goal_progress(g),
+                "met": is_goal_met(g),
+                "monthsRemaining": get_months_to_goal(g, 200),
+            }
+            for g in goals
+        ],
     }
 
+
+@app.post("/api/sms/parse")
+def parse_sms_endpoint(payload: SmsParseRequest):
+    result = parse_bank_sms(payload.smsText)
+    if not result["success"]:
+        raise HTTPException(status_code=400, detail=result["error"])
+    return result
 
 
 # ─── Installments ─────────────────────────────────────────────────────────────
@@ -354,53 +447,30 @@ def installment_alerts():
     return get_installment_alerts(store.get("installments", []))
 
 
-def _build_chatbot_context(store: dict, year: int | None = None, month: int | None = None) -> dict:
-    today = date.today()
-    y = year or today.year
-    m = month or today.month
-    txs = store.get("transactions", [])
-    budgets = store.get("budgets", {})
-    profile = store.get("profile", {})
+# ─── Chatbot ──────────────────────────────────────────────────────────────────
 
-    month_tx = [
-        t for t in txs
-        if str(t.get("date", "")).startswith(f"{y:04d}-{m:02d}")
-    ]
-    total_income = sum(
-        float(t.get("amount", 0.0)) for t in month_tx if t.get("type") == "income"
-    )
-    if total_income == 0.0:
-        total_income = float(profile.get("monthlyIncome", 0.0) or 0.0)
 
-    total_expenses = sum(
-        float(t.get("amount", 0.0)) for t in month_tx if t.get("type") == "expense"
-    )
-    remaining = total_income - total_expenses
-
-    category_alerts = get_category_alerts(txs, budgets, y, m)
-    installment_alerts = get_installment_alerts(store.get("installments", []))
-
-    return {
-        "totals": {
-            "salary": total_income,
-            "total_expenses": total_expenses,
-            "remaining": remaining,
-            "currency": profile.get("currency", "EGP"),
-        },
-        "alerts": [*category_alerts, *installment_alerts],
-    }
+class ChatbotRequest(BaseModel):
+    message: str = Field(..., min_length=1)
+    history: list[dict] = Field(default_factory=list)
+    totals: dict | None = None
 
 
 @app.post("/api/chatbot")
-def chatbot_endpoint(payload: ChatRequest):
+def chatbot_reply(payload: ChatbotRequest):
     store = load_store()
-    context = _build_chatbot_context(store, year=payload.year, month=payload.month)
-    result = generate_chatbot_reply(
+    totals = payload.totals
+    if totals is None:
+        txs = store.get("transactions", [])
+        today = date.today()
+        monthly = get_monthly_totals(txs, today.year, today.month)
+        totals = {
+            "income": monthly["income"],
+            "expenses": monthly["expenses"],
+            "balance": get_balance(txs),
+        }
+    return generate_chatbot_reply(
         message=payload.message,
-        context=context,
-        use_grok=payload.use_grok,
+        history=payload.history,
+        totals=totals,
     )
-    return {
-        **result,
-        "totals": context["totals"],
-    }
