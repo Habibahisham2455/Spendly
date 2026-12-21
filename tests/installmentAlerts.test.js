@@ -124,3 +124,34 @@ describe('getDueInstallmentAlerts', () => {
     expect(nextDay[0].daysLate).toBe(4);
   });
 
+  it('fires upcoming alerts once per window, not every day', () => {
+    const inst = make({ alertDaysList: [7, 3, 1], endDate: '2026-12-26' });
+    const sixLeft = getDueInstallmentAlerts([inst], { today: TODAY })[0];
+    const fiveLeft = getDueInstallmentAlerts([inst], { today: new Date(2026, 11, 21) })[0];
+    const threeLeft = getDueInstallmentAlerts([inst], { today: new Date(2026, 11, 23) })[0];
+    expect(sixLeft.key).toBe(fiveLeft.key);
+    expect(threeLeft.key).not.toBe(sixLeft.key);
+  });
+
+  it('falls back to alertDays when alertDaysList is missing', () => {
+    const inst = make({ alertDaysList: undefined, alertDays: 3, endDate: '2026-12-22' });
+    expect(getDueInstallmentAlerts([inst], { today: TODAY })).toHaveLength(1);
+    const far = make({ alertDaysList: undefined, alertDays: 3, endDate: '2026-12-28' });
+    expect(getDueInstallmentAlerts([far], { today: TODAY })).toEqual([]);
+  });
+
+  it('sorts overdue first, then due today, then upcoming', () => {
+    const list = [
+      make({ id: 'up', endDate: '2026-12-24' }),
+      make({ id: 'late', endDate: '2026-12-15' }),
+      make({ id: 'now', endDate: '2026-12-20' }),
+    ];
+    const ids = getDueInstallmentAlerts(list, { today: TODAY }).map((a) => a.installmentId);
+    expect(ids).toEqual(['late', 'now', 'up']);
+  });
+
+  it('uses the currency option in messages', () => {
+    const [alert] = getDueInstallmentAlerts([make()], { today: TODAY, currency: 'USD' });
+    expect(alert.message).toContain('2,000 USD');
+  });
+
