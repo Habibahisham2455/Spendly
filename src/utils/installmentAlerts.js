@@ -23,3 +23,16 @@ export function daysUntil(endDate, today = new Date()) {
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.round((due.getTime() - todayUtc) / DAY_MS);
 }
+
+
+/** The alert windows of one installment, smallest first, e.g. [1, 3, 7]. */
+function getAlertWindows(inst) {
+  const raw =
+    Array.isArray(inst.alertDaysList) && inst.alertDaysList.length > 0
+      ? inst.alertDaysList
+      : [inst.alertDays];
+  const windows = raw.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+  return windows.length > 0 ? windows.sort((a, b) => a - b) : [DEFAULT_WINDOW];
+}
+
+const dayWord = (n) => (n === 1 ? 'day' : 'days');
