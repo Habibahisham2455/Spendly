@@ -2,7 +2,6 @@ import { createContext, useReducer, useEffect } from 'react';
 import useLocalStorage from '../hooks/useLocalStorage';
 
 // ─── Context ────────────────────────────────────────────────────────────────
-// eslint-disable-next-line react-refresh/only-export-components
 export const FinanceContext = createContext(undefined);
 
 // ─── Initial state helper (empty by default so user enters their own data) ──
