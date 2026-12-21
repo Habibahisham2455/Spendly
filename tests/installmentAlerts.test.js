@@ -78,3 +78,23 @@ describe('getDueInstallmentAlerts', () => {
     expect(alert.message).toBe('"Rent" is due tomorrow (2,000 EGP)');
   });
 
+
+  it('creates a due-today alert', () => {
+    const [alert] = getDueInstallmentAlerts([make({ endDate: '2026-12-20' })], { today: TODAY });
+    expect(alert.type).toBe('due-today');
+    expect(alert.severity).toBe('urgent');
+    expect(alert.message).toBe('"Rent" is due today (2,000 EGP)');
+  });
+
+  it('creates an overdue alert with days late', () => {
+    const [alert] = getDueInstallmentAlerts([make({ endDate: '2026-12-17' })], { today: TODAY });
+    expect(alert.type).toBe('overdue');
+    expect(alert.daysLate).toBe(3);
+    expect(alert.message).toBe('"Rent" is 3 days overdue (2,000 EGP)');
+  });
+
+  it('uses the singular for one day overdue', () => {
+    const [alert] = getDueInstallmentAlerts([make({ endDate: '2026-12-19' })], { today: TODAY });
+    expect(alert.message).toBe('"Rent" is 1 day overdue (2,000 EGP)');
+  });
+
