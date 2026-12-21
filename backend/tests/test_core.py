@@ -1,6 +1,5 @@
 """Unit tests for backend.logic.budget, goals, insights, and bank_sms_parser."""
 
-import math
 import unittest
 
 from logic.bank_sms_parser import detect_category_from_text, parse_bank_sms
@@ -27,7 +26,7 @@ class TestBudgetGoalsInsightsSms(unittest.TestCase):
         self.assertEqual(get_goal_progress(goal), 40)
         self.assertFalse(is_goal_met(goal))
         self.assertEqual(get_months_to_goal(goal, 200), 3)
-        self.assertEqual(get_months_to_goal(goal, 0), math.inf)
+        self.assertIsNone(get_months_to_goal(goal, 0))
         self.assertTrue(is_goal_met({"targetAmount": 500, "savedAmount": 500}))
 
     def test_insights(self):
