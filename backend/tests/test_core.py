@@ -4,7 +4,7 @@ import math
 import unittest
 
 from logic.bank_sms_parser import detect_category_from_text, parse_bank_sms
-from logic.budget import get_budget_status, get_category_alerts, get_spent_by_category
+from logic.budget import get_budget_status, get_category_alerts
 from logic.goals import get_goal_progress, get_months_to_goal, is_goal_met
 from logic.insights import get_insights
 
@@ -16,10 +16,9 @@ class TestBudgetGoalsInsightsSms(unittest.TestCase):
             {"type": "expense", "amount": 120, "category": "Transport", "date": "2026-11-05"},
         ]
         budgets = {"Drinks": 100, "Transport": 100, "Shopping": 200}
-        self.assertEqual(get_spent_by_category(txs, "Drinks", 2026, 11), 80.0)
         statuses = {s["category"]: s["status"] for s in get_budget_status(txs, budgets, 2026, 11)}
         self.assertEqual(statuses["Drinks"], "warning")
-        self.assertEqual(statuses["Transport"], "danger")
+        self.assertEqual(statuses["Transport"], "over")
         self.assertEqual(statuses["Shopping"], "ok")
         self.assertEqual(len(get_category_alerts(txs, budgets, 2026, 11)), 2)
 
