@@ -58,3 +58,23 @@ describe('getDueInstallmentAlerts', () => {
     expect(result).toEqual([]);
   });
 });
+
+
+  it('does not alert when the due date is outside every window', () => {
+    const result = getDueInstallmentAlerts([make({ endDate: '2027-01-20' })], { today: TODAY });
+    expect(result).toEqual([]);
+  });
+
+  it('creates an upcoming alert inside the window', () => {
+    const [alert] = getDueInstallmentAlerts([make()], { today: TODAY });
+    expect(alert.type).toBe('upcoming');
+    expect(alert.daysLeft).toBe(5);
+    expect(alert.installmentId).toBe('a1');
+    expect(alert.message).toBe('"Rent" is due in 5 days (2,000 EGP)');
+  });
+
+  it('says "due tomorrow" for one day left', () => {
+    const [alert] = getDueInstallmentAlerts([make({ endDate: '2026-12-21' })], { today: TODAY });
+    expect(alert.message).toBe('"Rent" is due tomorrow (2,000 EGP)');
+  });
+
