@@ -1,8 +1,5 @@
-// Decides which installments need an alert right now.
-// Pure logic only: no React, no sound, no notifications. That keeps it easy to test.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_WINDOW = 7;
 
 /** Local date as 'YYYY-MM-DD' (used to make "once per day" keys). */
 export function toDateKey(date) {
@@ -24,6 +21,7 @@ export function daysUntil(endDate, today = new Date()) {
   return Math.round((due.getTime() - todayUtc) / DAY_MS);
 }
 
+const DEFAULT_WINDOW = 7;
 
 /** The alert windows of one installment, smallest first, e.g. [1, 3, 7]. */
 function getAlertWindows(inst) {
@@ -31,14 +29,38 @@ function getAlertWindows(inst) {
     Array.isArray(inst.alertDaysList) && inst.alertDaysList.length > 0
       ? inst.alertDaysList
       : [inst.alertDays];
+
   const windows = raw.map(Number).filter((n) => Number.isFinite(n) && n > 0);
-  return windows.length > 0 ? windows.sort((a, b) => a - b) : [DEFAULT_WINDOW];
+
+  return windows.length > 0
+    ? windows.sort((a, b) => a - b)
+    : [DEFAULT_WINDOW];
 }
 
 const dayWord = (n) => (n === 1 ? 'day' : 'days');
 
+
+/**
+ * Returns the alerts that should fire now, most urgent first.
+ *
+ * Alert types:
+ *   'upcoming'  - inside one of the alert windows
+ *   'due-today' - due date is today
+ *   'overdue'   - past the due date
+ *
+ * @param {Array} installments
+ * @param {Object} [options]
+ * @param {Date} [options.today]
+ * @param {Array|Set} [options.alreadyAlerted]
+ * @param {string} [options.currency]
+ */
 export function getDueInstallmentAlerts(installments, options = {}) {
-  const { today = new Date(), alreadyAlerted = [], currency = 'EGP' } = options;
+  const {
+    today = new Date(),
+    alreadyAlerted = [],
+    currency = 'EGP',
+  } = options;
+
   if (!Array.isArray(installments)) return [];
 
   const seen = new Set(alreadyAlerted);
@@ -50,6 +72,31 @@ export function getDueInstallmentAlerts(installments, options = {}) {
 
     const daysLeft = daysUntil(inst.endDate, today);
     if (daysLeft === null) continue;
+
+    const amountText = `${Number(inst.amount).toLocaleString('en-US')} ${currency}`;
+    let alert = null;
+
+    if (daysLeft < 0) {
+      const daysLate = Math.abs(daysLeft);
+
+      alert = {
+        type: 'overdue',
+        key: `overdue:${inst.id}:${todayKey}`,
+        severity: 'urgent',
+        daysLate,
+        message: `"${inst.title}" is ${daysLate} ${dayWord(daysLate)} overdue (${amountText})`,
+      };
+    }
+
+    if (alert && !seen.has(alert.key)) {
+      alerts.push({
+        ...alert,
+        installmentId: inst.id,
+        title: inst.title,
+        amount: Number(inst.amount),
+        daysLeft,
+      });
+    }
   }
 
   return alerts;
