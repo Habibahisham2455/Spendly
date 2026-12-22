@@ -1272,7 +1272,7 @@
     });
     wrap.querySelector('#ss-logout-action').addEventListener('click', () => {
       localStorage.removeItem('smartspend:auth');
-      window.location.replace('/login.html');
+      window.location.replace('./login.html');
     });
   }
 
