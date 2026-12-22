@@ -5,12 +5,15 @@ name: CI/CD
 #     (through your host's deploy hook) and then the site to GitHub Pages.
 on:
   push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch: # lets you run it by hand from the Actions tab
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   frontend:
@@ -106,11 +109,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: [frontend, backend, deploy-backend]
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     concurrency:
-      group: pages
+      group: pages-${{ github.ref }}
       cancel-in-progress: false
     environment:
       name: github-pages
