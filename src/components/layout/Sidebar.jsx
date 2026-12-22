@@ -5,6 +5,7 @@ import {
   PiggyBank,
   Target,
   Calendar,
+  CalendarClock,
   Landmark,
   Info,
   Plus,
@@ -21,6 +22,7 @@ export default function Sidebar({ theme, onToggleTheme, onOpenQuickAdd, onOpenCh
     { to: '/routine', label: 'Work & Vacation Routine', icon: Calendar },
     { to: '/budgets', label: 'Budgets', icon: PiggyBank },
     { to: '/goals', label: 'Savings Goals', icon: Target },
+    { to: '/installments', label: 'Installments', icon: CalendarClock },
     { to: '/profile', label: 'Banks & Profile', icon: Landmark },
     { to: '/about', label: 'About & Pitch', icon: Info },
   ];

@@ -11,6 +11,7 @@ import TransactionsPage from './pages/TransactionsPage';
 import BudgetsPage from './pages/BudgetsPage';
 import GoalsPage from './pages/GoalsPage';
 import AboutPage from './pages/AboutPage';
+import InstallmentsPage from './pages/InstallmentsPage';
 import RoutineExpensePlanner from './components/RoutineExpensePlanner';
 import ProfileBankManager from './components/ProfileBankManager';
 
@@ -68,6 +69,7 @@ export default function App() {
               <Route path="/routine" element={<RoutineExpensePlanner />} />
               <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/goals" element={<GoalsPage />} />
+              <Route path="/installments" element={<InstallmentsPage />} />
               <Route path="/profile" element={<ProfileBankManager />} />
               <Route path="/about" element={<AboutPage />} />
             </Routes>
