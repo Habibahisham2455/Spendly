@@ -380,7 +380,7 @@
         };
         localStorage.setItem("smartspend:v2", JSON.stringify(store));
       } catch {}
-      window.location.replace("/");
+      window.location.replace("./");
     }
 
     $("loginForm").onsubmit = async (e) => {
@@ -497,7 +497,7 @@
 
     function showLoaderAndEnter() {
       $("ssLoader").style.display = "grid";
-      setTimeout(() => window.location.replace("/"), 900);
+      setTimeout(() => window.location.replace("./"), 900);
     }
 
     $("skipRoutineBtn").onclick = () => showLoaderAndEnter();
