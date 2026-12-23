@@ -22,6 +22,8 @@ import { CATEGORIES, getCategoryMeta } from '../data/categories';
 import {
   getRoutinesForMonth,
   getRoutineMonthSummary,
+  getMonthDayCountsFromStart,
+  getRoutineStartDay,
 } from '../utils/calculations';
 import { formatCurrency } from '../utils/formatters';
 import Card from './ui/Card';
@@ -481,9 +483,16 @@ export default function RoutineExpensePlanner() {
   const parsedTimes = Math.max(0, parseInt(times, 10) || 0);
   const parsedTimesPerMonth = Math.max(0, parseInt(timesPerMonth, 10) || 0);
   const parsedCost = parseFloat(cost) || 0;
+  const previewStartDay =
+    selectedYear === currentYear && selectedMonth === currentMonth ? now.getDate() : 1;
+  const previewDayCounts = getMonthDayCountsFromStart(
+    selectedYear,
+    selectedMonth,
+    previewStartDay
+  );
   const selectedDayCount =
     parsedTimes > 0
-      ? selectedDays.reduce((sum, d) => sum + (stats.dayOfWeekCounts[d] || 0), 0)
+      ? selectedDays.reduce((sum, d) => sum + (previewDayCounts[d] || 0), 0)
       : 0;
   const previewOccurrences = selectedDayCount * parsedTimes + parsedTimesPerMonth;
   const previewTotal = Math.round(previewOccurrences * parsedCost * 100) / 100;
@@ -595,7 +604,9 @@ export default function RoutineExpensePlanner() {
               <span>5-Day Workdays</span>
             </div>
             <span className="text-base font-black text-blue-700 dark:text-blue-300 block mt-1">
-              {stats.workdays} Days
+              {selectedYear === currentYear && selectedMonth === currentMonth
+                ? `${[1, 2, 3, 4, 5].reduce((s, d) => s + (previewDayCounts[d] || 0), 0)} Left / ${stats.workdays} Days`
+                : `${stats.workdays} Days`}
             </span>
             <span className="text-[10px] text-blue-600/70 block">
               {formatCurrency(dailyWorkdaySum)}/day = {formatCurrency(routineSummary.workdayTotal)}
@@ -608,7 +619,9 @@ export default function RoutineExpensePlanner() {
               <span>2-Day Vacation/Weekend</span>
             </div>
             <span className="text-base font-black text-amber-700 dark:text-amber-300 block mt-1">
-              {stats.weekendDays} Days
+              {selectedYear === currentYear && selectedMonth === currentMonth
+                ? `${[0, 6].reduce((s, d) => s + (previewDayCounts[d] || 0), 0)} Left / ${stats.weekendDays} Days`
+                : `${stats.weekendDays} Days`}
             </span>
             <span className="text-[10px] text-amber-600/70 block">
               {formatCurrency(dailyWeekendSum)}/day = {formatCurrency(routineSummary.weekendTotal)}
@@ -1089,9 +1102,19 @@ export default function RoutineExpensePlanner() {
                   routineDays.length === 2 &&
                   routineDays.every((d) => d === 0 || d === 6);
 
+                const routineStartDay = getRoutineStartDay(
+                  routine,
+                  selectedYear,
+                  selectedMonth
+                );
+                const routineDayCounts = getMonthDayCountsFromStart(
+                  selectedYear,
+                  selectedMonth,
+                  routineStartDay
+                );
                 const dayCount =
                   routineTimes > 0
-                    ? routineDays.reduce((sum, d) => sum + (stats.dayOfWeekCounts[d] || 0), 0)
+                    ? routineDays.reduce((sum, d) => sum + (routineDayCounts[d] || 0), 0)
                     : 0;
                 const occurrences = dayCount * routineTimes + routineTimesPerMonth;
                 const monthlyTotal = Math.round(occurrences * routine.cost * 100) / 100;

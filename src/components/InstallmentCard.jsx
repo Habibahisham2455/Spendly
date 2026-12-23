@@ -30,6 +30,7 @@ function formatAlertsLabel(alertDaysList, fallbackAlertDays) {
 export default function InstallmentCard({
   installment,
   onMarkPaid,
+  onMarkUnpaid,
   onEdit,
   onDelete,
   onSelectOnCalendar,
@@ -120,7 +121,7 @@ export default function InstallmentCard({
 
       {/* Actions */}
       <div className="flex items-center gap-2 pt-1">
-        {!isPaid && (
+        {!isPaid ? (
           <button
             type="button"
             onClick={(e) => {
@@ -132,7 +133,18 @@ export default function InstallmentCard({
             <Check className="w-3 h-3" />
             Mark as Paid
           </button>
-        )}
+        ) : onMarkUnpaid ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onMarkUnpaid(id);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer"
+          >
+            Mark Unpaid
+          </button>
+        ) : null}
         {onEdit && (
           <button
             type="button"

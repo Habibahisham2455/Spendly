@@ -230,8 +230,9 @@
 
     <div id="routineSetup" class="hidden" style="margin-top:8px;">
       <p style="font-size:0.86rem;color:var(--muted);margin:0 0 14px;">
-        Add your first <strong>Work &amp; Vacation Routine</strong> expense to personalize your dashboard.
+        Add your <strong>Work &amp; Vacation Routine</strong> expenses. Click <strong>Add</strong> for each one, then <strong>Finish / Next</strong> when done — or <strong>Skip</strong> to discard and continue.
       </p>
+      <div id="rAddedList" style="display:none;margin-bottom:12px;gap:6px;"></div>
       <form id="routineSetupForm" style="display:grid;gap:12px;">
         <div>
           <label for="rTitle" style="display:block;font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">Expense Title</label>
@@ -284,7 +285,8 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;margin-top:4px;">
-          <button type="submit" style="flex:1;background:var(--green);color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;">Save Routine &amp; Continue</button>
+          <button type="submit" id="addRoutineBtn" style="flex:1;background:var(--green);color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;">+ Add</button>
+          <button type="button" id="finishRoutineBtn" style="flex:1;background:#0f172a;color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;">Finish / Next</button>
           <button type="button" id="skipRoutineBtn" style="padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--muted);font-weight:600;cursor:pointer;">Skip</button>
         </div>
       </form>
@@ -495,12 +497,58 @@
     $("presetWeekend").onclick = () => { rDays = [0, 6]; renderRoutineDays(); };
     $("presetAll").onclick = () => { rDays = [0, 1, 2, 3, 4, 5, 6]; renderRoutineDays(); };
 
+    let pendingRoutines = [];
+
+    function renderPendingRoutines() {
+      const list = $("rAddedList");
+      if (!list) return;
+      if (pendingRoutines.length === 0) {
+        list.style.display = "none";
+        list.innerHTML = "";
+        return;
+      }
+      list.style.display = "grid";
+      list.innerHTML = pendingRoutines.map((r, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:0.82rem;">
+          <div>
+            <strong>${r.title.replace(/</g, "&lt;")}</strong>
+            <span style="color:var(--muted);margin-left:6px;">${r.category} · EGP ${Number(r.cost).toFixed(2)} (from day ${r.startDay})</span>
+          </div>
+          <button type="button" data-remove-idx="${idx}" style="border:none;background:transparent;color:#dc2626;font-weight:700;cursor:pointer;padding:2px 6px;">×</button>
+        </div>
+      `).join("");
+      list.querySelectorAll("[data-remove-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          pendingRoutines.splice(parseInt(btn.getAttribute("data-remove-idx"), 10), 1);
+          renderPendingRoutines();
+        };
+      });
+    }
+
     function showLoaderAndEnter() {
       $("ssLoader").style.display = "grid";
       setTimeout(() => window.location.replace("./"), 900);
     }
 
-    $("skipRoutineBtn").onclick = () => showLoaderAndEnter();
+    $("skipRoutineBtn").onclick = () => {
+      pendingRoutines = [];
+      renderPendingRoutines();
+      showLoaderAndEnter();
+    };
+
+    $("finishRoutineBtn").onclick = () => {
+      if (pendingRoutines.length > 0) {
+        try {
+          const raw = localStorage.getItem("smartspend:v2");
+          const store = raw ? JSON.parse(raw) : {};
+          store.routineExpenses = Array.isArray(store.routineExpenses) ? store.routineExpenses : [];
+          store.routineExpenses.push(...pendingRoutines);
+          localStorage.setItem("smartspend:v2", JSON.stringify(store));
+        } catch {}
+      }
+      pendingRoutines = [];
+      showLoaderAndEnter();
+    };
 
     $("routineSetupForm").onsubmit = (e) => {
       e.preventDefault();
@@ -512,6 +560,7 @@
         return showMsg("Please enter a valid title and cost.", false);
       }
       const now = new Date();
+<<<<<<< HEAD
       try {
         const raw = localStorage.getItem("smartspend:v2");
         const store = raw ? JSON.parse(raw) : {};
@@ -529,10 +578,35 @@
           days: times > 0 ? rDays : [],
           year: now.getFullYear(),
           month: now.getMonth() + 1,
+          createdAt: now.toISOString().slice(0, 10),
         });
         localStorage.setItem("smartspend:v2", JSON.stringify(store));
       } catch {}
       showLoaderAndEnter();
+=======
+      pendingRoutines.push({
+        id: crypto.randomUUID(),
+        title,
+        category: $("rCategory").value,
+        cost,
+        paymentMethod: rPayMethod,
+        bankAccountId: null,
+        frequency: "weekly",
+        times,
+        timesPerMonth,
+        days: times > 0 ? [...rDays] : [],
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+        startDay: now.getDate(),
+      });
+      renderPendingRoutines();
+      $("rTitle").value = "";
+      $("rCost").value = "";
+      $("rTimes").value = "1";
+      $("rTimesMonth").value = "0";
+      $("rTitle").focus();
+      showMsg(`Added "${title}" (from day ${now.getDate()}). Add another or click Finish / Next.`, true);
+>>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
     };
 
     $("profileForm").onsubmit = async (e) => {

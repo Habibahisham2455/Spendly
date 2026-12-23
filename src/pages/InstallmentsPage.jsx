@@ -17,7 +17,13 @@ const ALERT_OPTIONS = [
   { value: 30, label: '1 month' },
 ];
 
-const EMPTY_FORM = { title: '', amount: '', endDate: '', alertDaysList: [7] };
+const EMPTY_FORM = {
+  title: '',
+  amount: '',
+  endDate: '',
+  alertDaysList: [7],
+  afterDueAlertDaysList: [],
+};
 
 function daysRemaining(endDate) {
   const now = new Date();
@@ -118,6 +124,49 @@ function InstallmentFormFields({ form, onChange }) {
                 }`}
               >
                 {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-[11px] font-semibold text-slate-400">
+            Alerts (After Due Date)
+          </label>
+          <span className="text-[10px] font-bold text-rose-500">
+            {(form.afterDueAlertDaysList || []).length} selected
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-label="After due alert durations"
+          className="flex flex-wrap gap-1.5"
+        >
+          {ALERT_OPTIONS.map((opt) => {
+            const list = form.afterDueAlertDaysList || [];
+            const isSelected = list.includes(opt.value);
+            return (
+              <button
+                key={`after-${opt.value}`}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => {
+                  onChange({
+                    ...form,
+                    afterDueAlertDaysList: isSelected
+                      ? list.filter((v) => v !== opt.value)
+                      : [...list, opt.value].sort((a, b) => a - b),
+                  });
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-rose-600 text-white border-transparent shadow-sm'
+                    : 'bg-[var(--bg-page)] border-[var(--border-subtle)] text-slate-500 hover:text-[var(--text-main)]'
+                }`}
+              >
+                +{opt.label}
               </button>
             );
           })}
@@ -376,6 +425,10 @@ export default function InstallmentsPage() {
                     key={inst.id}
                     installment={inst}
                     onMarkPaid={handleMarkPaid}
+                    onMarkUnpaid={(id) => {
+                      dispatch({ type: 'MARK_INSTALLMENT_UNPAID', payload: id });
+                      showToast(`Marked "${inst.title}" as unpaid.`, 'info');
+                    }}
                     onEdit={handleOpenEdit}
                     onDelete={handleDelete}
                     onSelectOnCalendar={handleShowOnCalendar}

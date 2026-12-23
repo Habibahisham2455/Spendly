@@ -1,11 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import Sidebar from './components/layout/Sidebar';
 import BottomNav from './components/layout/BottomNav';
 import QuickAddModal from './components/QuickAddModal';
 import AIChatbotDrawer from './components/AIChatbotDrawer';
-import { ToastProvider } from './components/ui/Toast';
+import { ToastProvider, useToast } from './components/ui/Toast';
+import { useFinance } from './hooks/useFinance';
+import { getBudgetStatus } from './utils/budget';
+import { formatCurrency } from './utils/formatters';
 import DashboardPage from './pages/DashboardPage';
 import TransactionsPage from './pages/TransactionsPage';
 import BudgetsPage from './pages/BudgetsPage';
@@ -14,6 +17,37 @@ import AboutPage from './pages/AboutPage';
 import InstallmentsPage from './pages/InstallmentsPage';
 import RoutineExpensePlanner from './components/RoutineExpensePlanner';
 import ProfileBankManager from './components/ProfileBankManager';
+
+function BudgetAlertWatcher() {
+  const { transactions = [], budgets = {} } = useFinance();
+  const { showToast } = useToast();
+  const prevSpentRef = useRef(null);
+
+  useEffect(() => {
+    const now = new Date();
+    const statuses = getBudgetStatus(transactions, budgets, now.getFullYear(), now.getMonth() + 1);
+    const currentMap = {};
+    statuses.forEach((s) => {
+      currentMap[s.category] = { spent: s.spent, limit: s.limit };
+    });
+
+    if (prevSpentRef.current !== null) {
+      statuses.forEach((s) => {
+        const prev = prevSpentRef.current[s.category];
+        const prevSpent = prev ? prev.spent : 0;
+        if (s.limit > 0 && s.spent > s.limit && s.spent > prevSpent) {
+          showToast(
+            `Budget exceeded for ${s.category}! Spent ${formatCurrency(s.spent)} of ${formatCurrency(s.limit)} limit.`,
+            'error'
+          );
+        }
+      });
+    }
+    prevSpentRef.current = currentMap;
+  }, [transactions, budgets, showToast]);
+
+  return null;
+}
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
@@ -45,11 +79,17 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = () => {
+    document.documentElement.classList.add('ss-theme-switching');
+    window.clearTimeout(window.__ssThemeTimer);
+    window.__ssThemeTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove('ss-theme-switching');
+    }, 420);
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   return (
     <ToastProvider>
+      <BudgetAlertWatcher />
       <div className="min-h-screen flex bg-[var(--bg-page)] text-[var(--text-main)] transition-colors duration-200">
         {/* Desktop Sidebar Navigation */}
         <Sidebar
@@ -72,6 +112,7 @@ export default function App() {
               <Route path="/installments" element={<InstallmentsPage />} />
               <Route path="/profile" element={<ProfileBankManager />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="*" element={<Navigate to="/transactions" replace />} />
             </Routes>
           </main>
         </div>

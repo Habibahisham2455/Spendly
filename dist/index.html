@@ -10,17 +10,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,500..700&display=swap"
     rel="stylesheet">
-  <title>SmartSpend â€” Personal Finance & Budgeting</title>
+  <title>SmartSpend — Personal Finance & Budgeting</title>
   <script>
     if (!localStorage.getItem('smartspend:auth')) {
-      window.location.replace('./login.html');
+      var p = window.location.pathname;
+      var base = '/';
+      if (window.location.hostname.endsWith('.github.io')) {
+        var seg = p.split('/').filter(Boolean)[0] || '';
+        var routes = ['dashboard','transactions','routine','budgets','goals','installments','profile','about','index.html','login.html'];
+        if (seg && routes.indexOf(seg.toLowerCase()) === -1) base = '/' + seg + '/';
+      }
+      window.location.replace(base + 'login.html');
     }
-  </script>
-  
-  <link rel="stylesheet" href="./assets/editorial-theme.css?v=14">
-  <script defer src="./assets/ux-polish.js?v=13"></script>
-  <script type="module" crossorigin src="/assets/index-Ls87Bamj.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DLF_yMzZ.css">
+  </script>
+  <script type="module" crossorigin src="./assets/index-Ls87Bamj.js?v=21"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DLF_yMzZ.css?v=21">
+  <link rel="stylesheet" href="./assets/editorial-theme.css?v=21">
+  <script defer src="./assets/ux-polish.js?v=21"></script>
 </head>
 
 <body>
@@ -28,5 +34,3 @@
 </body>
 
 </html>
-
-

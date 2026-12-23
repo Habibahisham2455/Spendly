@@ -13,7 +13,7 @@ export default function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 ${PADDING[padding] || PADDING.md} ${className}`}
+      className={`fintech-card rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 ${PADDING[padding] || PADDING.md} ${className}`}
       {...rest}
     >
       {children}

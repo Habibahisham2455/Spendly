@@ -137,7 +137,7 @@ export default function TransactionsPage() {
           <span className="inline-flex items-center gap-1 font-semibold text-slate-400 uppercase tracking-wider mr-1">
             <Filter className="w-3.5 h-3.5" /> Category:
           </span>
-          {['All', ...CATEGORIES.map((c) => c.name)].map((cat) => (
+          {['All', ...CATEGORIES.map((c) => c.label)].map((cat) => (
             <button
               key={cat}
               type="button"

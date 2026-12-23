@@ -35,7 +35,7 @@ export default function Sidebar({ theme, onToggleTheme, onOpenQuickAdd, onOpenCh
       {/* Brand Header */}
       <div className="flex items-center gap-3 px-2 py-3 mb-6">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-purple-600 shadow-md">
-          <img src="/favicon.svg" alt="SpendSmart logo" className="h-6 w-6 object-contain" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="SpendSmart logo" className="h-6 w-6 object-contain" />
         </div>
         <div>
           <span className="text-lg font-black tracking-tight text-[var(--text-main)]">

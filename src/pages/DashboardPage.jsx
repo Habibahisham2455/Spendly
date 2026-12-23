@@ -209,14 +209,15 @@ export default function DashboardPage() {
 
               <div className="space-y-3">
                 {goals.slice(0, 2).map((goal) => {
-                  const progress = getGoalProgress(goal);
+                  const res = getGoalProgress(goal);
+                  const progress = typeof res === 'number' ? res : res.percent;
                   return (
                     <div key={goal.id} className="space-y-1">
                       <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-[var(--text-main)]">{goal.name}</span>
+                        <span className="text-[var(--text-main)]">{goal.name || goal.title}</span>
                         <span className="text-slate-500">{progress}%</span>
                       </div>
-                      <ProgressBar value={progress} colorClass="bg-brand-gradient" height="sm" />
+                      <ProgressBar value={progress} variant={progress >= 100 ? 'success' : 'brand'} size="sm" />
                     </div>
                   );
                 })}

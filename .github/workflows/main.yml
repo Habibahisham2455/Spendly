@@ -52,12 +52,14 @@ jobs:
 
       # Pages has no server, so a refresh on /installments would give a 404.
       # Serving index.html as 404.html lets React Router handle the route.
-      - name: Add 404.html for client-side routing
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: cp dist/index.html dist/404.html
+      - name: Add 404.html and .nojekyll for client-side routing
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
 
       - name: Save the built site for deployment
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -87,8 +89,8 @@ jobs:
 
   deploy-backend:
     name: Deploy backend
-    # Only after a push to main, and only if the tests above passed.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Only after a push to main (or manual dispatch), and only if the tests above passed.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [frontend, backend]
     runs-on: ubuntu-latest
     steps:
@@ -105,8 +107,8 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    # Only after a push to main, and only if every job above passed.
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Only after a push to main (or manual dispatch), and only if every job above passed.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [frontend, backend, deploy-backend]
     runs-on: ubuntu-latest
     concurrency:

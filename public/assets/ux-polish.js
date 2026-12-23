@@ -76,6 +76,7 @@
         closeShortcutsModal();
         deleteBtn.dataset.ssConfirmedDelete = '1';
         deleteBtn.click();
+        setTimeout(enhanceMultiJobSalaries, 140);
       }
     });
 
@@ -126,7 +127,7 @@
         <div>
           <div class="ss-modal-row"><span>Quick add transaction</span><span class="ss-kbd">N</span></div>
           <div class="ss-modal-row"><span>Focus search</span><span class="ss-kbd">/</span></div>
-          <div class="ss-modal-row"><span>Switch navigation tab</span><span><span class="ss-kbd">1</span> – <span class="ss-kbd">7</span></span></div>
+          <div class="ss-modal-row"><span>Switch navigation tab</span><span><span class="ss-kbd">1</span> – <span class="ss-kbd">8</span></span></div>
           <div class="ss-modal-row"><span>Toggle light / dark theme</span><span class="ss-kbd">D</span></div>
           <div class="ss-modal-row"><span>Toggle this guide</span><span class="ss-kbd">?</span></div>
           <div class="ss-modal-row"><span>Close dialog</span><span class="ss-kbd">Esc</span></div>
@@ -215,7 +216,7 @@
       return;
     }
 
-    if (/^[1-7]$/.test(e.key)) {
+    if (/^[1-8]$/.test(e.key)) {
       const links = document.querySelectorAll('aside nav a');
       const idx = Number(e.key) - 1;
       if (links[idx]) {
@@ -278,9 +279,24 @@
       }
     });
 
+<<<<<<< HEAD
     // 5. Upgrade raster purple favicon.png in sidebar to crisp vault-green vector mark
-    document.querySelectorAll('img[src*="favicon.png"]').forEach((img) => {
-      img.setAttribute('src', '/favicon.svg');
+=======
+    // 5. Upgrade raster purple favicon.png in sidebar to crisp vault-green vector mvg');
+>>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
+    document.querySelectorAll('img[src*="favicon"]').forEach((img) => {
+      var base = '/';
+      if (location.hostname.endsWith('.github.io')) {
+        var seg = location.pathname.split('/').filter(Boolean)[0] || '';
+<<<<<<< HEAD
+        var routes = ['dashboard','transactions','routine','budgets','goals','installments','profile','about'];
+=======
+        var routes = ['dashboard', 'transactions', 'routine', 'budgets', 'goals', 'installments', 'profile', 'about'];
+>>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
+        if (seg && routes.indexOf(seg.toLowerCase()) === -1) base = '/' + seg + '/';
+      }
+      var target = base + 'favicon.svg';
+      if (img.getAttribute('src') !== target) img.setAttribute('src', target);
     });
 
     // 6. Align Chatbot quick prompt currency ($ -> EGP)
@@ -311,7 +327,7 @@
       (h) => /Enter Income or Expense/i.test(h.textContent || '')
     );
     if (!heading) return;
-    const card = heading.closest('.fintech-card') || heading.parentElement;
+    const card = heading.closest('.fintech-card, div.rounded-2xl.border') || heading.parentElement;
     if (card) {
       card.style.display = 'none';
     }
@@ -505,7 +521,7 @@
       (h) => (h.textContent || '').trim() === 'Bank Accounts'
     );
     if (!bankHeading) return;
-    const card = bankHeading.closest('.fintech-card');
+    const card = bankHeading.closest('.fintech-card, div.rounded-2xl.border');
     if (!card) return;
 
     const rows = card.querySelectorAll('.space-y-2 > div');
@@ -612,6 +628,27 @@
             <div class="ss-card-tx-stat">
               <div class="ss-card-tx-stat-label">Sent / Spent (Out)</div>
               <div class="ss-card-tx-stat-val" style="color:var(--color-danger);">-${formatEgp(totalSent)}</div>
+            </div>
+          </div>
+
+          <div class="ss-card-tx-form">
+            <div class="ss-dir-toggle">
+              <button type="button" class="ss-dir-btn ${direction === 'send' ? 'active-send' : ''}" data-ss-dir="send">↗ Send / Spend</button>
+              <button type="button" class="ss-dir-btn ${direction === 'receive' ? 'active-receive' : ''}" data-ss-dir="receive">↙ Receive</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:0.45rem;">
+              <input type="number" min="0" step="10" data-ss-tx-amount placeholder="Amount (EGP)" style="font-size:0.78rem;padding:0.45rem 0.65rem;border:1px solid var(--border-strong);background:var(--surface-card-subtle);color:var(--text-main);" />
+              <input type="text" data-ss-tx-note placeholder="${direction === 'send' ? 'Recipient / Note (e.g. InstaPay to Ahmed)' : 'Sender / Note (e.g. Client transfer)'}" style="font-size:0.78rem;padding:0.45rem 0.65rem;border:1px solid var(--border-strong);background:var(--surface-card-subtle);color:var(--text-main);" />
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <select data-ss-tx-cat style="flex:1;font-size:0.76rem;padding:0.42rem 0.6rem;border:1px solid var(--border-strong);background:var(--surface-card-subtle);color:var(--text-main);">
+                ${direction === 'send'
+                  ? '<option value="Other">Transfer / Other</option><option value="Shopping">Shopping</option><option value="Food">Food</option><option value="Bills">Bills</option><option value="Transport">Transport</option>'
+                  : '<option value="Other">Incoming Transfer</option><option value="Salary">Salary / Bonus</option><option value="Other">Refund</option>'}
+              </select>
+              <button type="button" data-ss-tx-submit class="ss-job-add-btn" style="background:${direction === 'send' ? '#c0392b' : 'var(--color-primary)'};">
+                ${direction === 'send' ? 'Record Send' : 'Record Receive'}
+              </button>
             </div>
           </div>
 
@@ -728,19 +765,30 @@
       return;
     }
 
-    const isMobileView = window.matchMedia('(max-width: 767px), (hover: none)').matches;
-    if (!isMobileView) {
-      // On desktop, do not open popup when pressing a physical bank card (hover flips it instead)
-      if (e.target.closest('.ss-real-card')) return;
-    }
+    // Open Card Transactions Popup when clicking any bank card on desktop or mobile
 
     const trigger =
-      e.target.closest('.ss-real-card[data-ss-bank-id]') ||
-      e.target.closest('.ss-dash-bank-row[data-ss-bank-id]') ||
+      e.target.closest('.ss-real-card') ||
+      e.target.closest('.ss-dash-bank-row') ||
       e.target.closest('.ss-hero-bank-chip[data-ss-bank-id]');
     if (!trigger) return;
 
-    const bankId = trigger.getAttribute('data-ss-bank-id');
+    let bankId = trigger.getAttribute('data-ss-bank-id');
+    if (!bankId) {
+      const banks = getStoredState().bankAccounts || [];
+      const h4 = trigger.querySelector('h4, span.font-bold');
+      const mono = trigger.querySelector('.font-mono');
+      const nameTxt = (h4 ? h4.textContent : '').trim().toLowerCase();
+      const digits = (mono ? mono.textContent : '').replace(/\D/g, '').slice(-4);
+      const match = banks.find((b) => {
+        const bDigits = (b.accountNumber || '').replace(/\D/g, '').slice(-4);
+        return (b.bankName || '').trim().toLowerCase() === nameTxt && (!digits || bDigits === digits);
+      }) || banks.find((b) => (b.bankName || '').trim().toLowerCase() === nameTxt);
+      if (match) {
+        bankId = match.id;
+        trigger.setAttribute('data-ss-bank-id', bankId);
+      }
+    }
     if (bankId) {
       openCardTransactionsModal(bankId);
     }
@@ -763,7 +811,7 @@
   function syncSalaryTotalToProfile(jobs, incomeInput) {
     // Only unlinked (non-card) jobs sync to profile.monthlyIncome so card-linked salaries are never double-counted
     const unlinkedTotal = jobs
-      .filter((j) => !j.bankId)
+      .filter((j) => !j.bankId && !j.txLinked)
       .reduce((sum, j) => sum + (Number(j.salary) || 0), 0);
     if (incomeInput) {
       const form = incomeInput.closest('form');
@@ -924,21 +972,20 @@
         const last4 = pickedBank ? (pickedBank.accountNumber || '').replace(/\D/g, '').slice(-4) : '';
         const bankLabel = pickedBank ? `${pickedMeta.short}${last4 ? ` ••${last4}` : ''}` : '';
 
-        const newJob = { id: jobId, title, salary, bankId: bankId || null, bankLabel };
+        const canDispatch = typeof window.__ssDispatch === 'function';
+        const newJob = { id: jobId, title, salary, bankId: bankId || null, bankLabel, txLinked: canDispatch };
         const next = [...loadSalaryJobs(), newJob];
         saveSalaryJobs(next);
 
-        if (bankId && typeof window.__ssDispatch === 'function') {
+        if (canDispatch) {
           window.__ssDispatch({
-            type: 'CARD_TRANSFER',
+            type: 'SALARY_JOB_ADD',
             payload: {
-              bankId,
-              direction: 'receive',
-              amount: salary,
-              note: `Salary: ${title}`,
-              category: 'Other',
+              jobId,
+              title,
+              salary,
+              bankId: bankId || null,
               date: new Date().toISOString().slice(0, 10),
-              salaryJobId: jobId,
             },
           });
         }
@@ -955,14 +1002,26 @@
           const next = allJobs.filter((j) => j.id !== id);
           saveSalaryJobs(next);
 
-          if (targetJob && targetJob.bankId && typeof window.__ssDispatch === 'function') {
+          if (targetJob && typeof window.__ssDispatch === 'function') {
             window.__ssDispatch({
-              type: 'REVERT_CARD_SALARY',
+              type: 'SALARY_JOB_REMOVE',
               payload: {
-                bankId: targetJob.bankId,
-                amount: targetJob.salary,
                 jobId: targetJob.id,
+                bankId: targetJob.bankId || null,
+                amount: targetJob.salary,
               },
+            });
+          } else if (targetJob && typeof window.__ssDispatch === 'function') {
+            const stored = getStoredState();
+            const matchNote = `Salary: ${targetJob.title}`;
+            (stored.transactions || []).forEach((tx) => {
+              if (
+                tx.salaryJobId === targetJob.id ||
+                tx.description === matchNote ||
+                tx.note === matchNote
+              ) {
+                window.__ssDispatch({ type: 'DELETE_TRANSACTION', payload: tx.id });
+              }
             });
           }
 
@@ -1009,7 +1068,8 @@
           form.addEventListener('submit', () => {
             setTimeout(() => {
               if (!bankInput.value) select.value = '';
-            }, 50);
+              enhanceMultiJobSalaries();
+            }, 140);
           });
         }
 
@@ -1022,7 +1082,7 @@
       /Active Bank Accounts/i.test(h.textContent || '')
     );
     if (!bankHeading) return;
-    const sectionCard = bankHeading.closest('.fintech-card');
+    const sectionCard = bankHeading.closest('.fintech-card, div.rounded-2xl.border');
     if (!sectionCard) return;
 
     const cardNodes = sectionCard.querySelectorAll('.grid > div.rounded-2xl');
@@ -1153,6 +1213,11 @@
           <div style="align-self:flex-start;background:var(--surface-card-subtle,#f1f5f9);color:var(--text-main,#0f172a);padding:10px 12px;border-radius:12px 12px 12px 4px;max-width:85%;">
             Hi! Ask me anything about your income, expenses, or balance.
           </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+            <button type="button" data-ss-chat-chip="What is my balance?" style="font-size:11px;font-weight:600;padding:5px 10px;border-radius:9999px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface-card-subtle,#f1f5f9);color:var(--text-main,#0f172a);cursor:pointer;">What is my balance?</button>
+            <button type="button" data-ss-chat-chip="How is my savings rate?" style="font-size:11px;font-weight:600;padding:5px 10px;border-radius:9999px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface-card-subtle,#f1f5f9);color:var(--text-main,#0f172a);cursor:pointer;">Savings rate tips</button>
+            <button type="button" data-ss-chat-chip="Give me budget advice" style="font-size:11px;font-weight:600;padding:5px 10px;border-radius:9999px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface-card-subtle,#f1f5f9);color:var(--text-main,#0f172a);cursor:pointer;">Budget advice</button>
+          </div>
         </div>
         <form id="ss-chatbot-form" style="padding:10px;border-top:1px solid var(--border-subtle,#e2e8f0);display:flex;gap:8px;">
           <input type="text" placeholder="Ask about your finances..." style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface-card-subtle,#f8fafc);color:var(--text-main,#0f172a);font-size:13px;outline:none;" />
@@ -1177,6 +1242,13 @@
       msgsEl.scrollTop = msgsEl.scrollHeight;
       return bubble;
     };
+
+    overlay.querySelectorAll('[data-ss-chat-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        inputEl.value = chip.getAttribute('data-ss-chat-chip') || '';
+        formEl.requestSubmit ? formEl.requestSubmit() : formEl.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      });
+    });
 
     overlay.querySelector('#ss-chatbot-close').addEventListener('click', () => {
       overlay.style.display = 'none';
@@ -1278,4 +1350,23 @@
 
   if (document.readyState !== 'loading') ensureProfileLogoutButton();
   else window.addEventListener('DOMContentLoaded', ensureProfileLogoutButton);
+})();
+
+
+/* Silky synchronized Light <-> Dark transition trigger */
+(function () {
+  var lastDark = document.documentElement.classList.contains('dark');
+  var timer = null;
+  var htmlObserver = new MutationObserver(function () {
+    var nowDark = document.documentElement.classList.contains('dark');
+    if (nowDark !== lastDark) {
+      lastDark = nowDark;
+      document.documentElement.classList.add('ss-theme-switching');
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        document.documentElement.classList.remove('ss-theme-switching');
+      }, 420);
+    }
+  });
+  htmlObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 })();

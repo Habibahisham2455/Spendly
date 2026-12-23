@@ -54,9 +54,9 @@ export default function MonthlyBarChart({ data = [] }) {
             fontSize={11}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v) => `$${v >= 1000 ? `${v / 1000}k` : v}`}
+            tickFormatter={(v) => `EGP ${v >= 1000 ? `${v / 1000}k` : v}`}
           />
-          <Tooltip content={<CustomBarTooltip />} />
+          <Tooltip content={<CustomBarTooltip />} cursor={{ fill: 'rgba(20, 83, 60, 0.08)', radius: 8 }} />
           <Bar
             dataKey="income"
             name="Income"
@@ -67,7 +67,7 @@ export default function MonthlyBarChart({ data = [] }) {
           <Bar
             dataKey="expenses"
             name="Expenses"
-            fill="#8C52FF"
+            fill="#C0483E"
             radius={[6, 6, 0, 0]}
             maxBarSize={32}
           />

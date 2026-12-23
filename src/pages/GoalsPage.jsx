@@ -29,7 +29,7 @@ export default function GoalsPage() {
     }
     dispatch({
       type: 'ADD_GOAL',
-      payload: { title: title.trim(), targetAmount: target, savedAmount: 0 },
+      payload: { name: title.trim(), title: title.trim(), targetAmount: target, savedAmount: 0 },
     });
     showToast(`Created savings goal: ${title.trim()}`, 'success');
     setTitle('');
@@ -44,7 +44,7 @@ export default function GoalsPage() {
       payload: { id: goal.id, savedAmount: (Number(goal.savedAmount) || 0) + add },
     });
     setDepositMap((prev) => ({ ...prev, [goal.id]: '' }));
-    showToast(`Deposited ${formatCurrency(add)} to ${goal.title}`, 'success');
+    showToast(`Deposited ${formatCurrency(add)} to ${goal.name || goal.title}`, 'success');
   };
 
   return (
@@ -111,12 +111,14 @@ export default function GoalsPage() {
             </Card>
           ) : (
             goals.map((g) => {
-              const pct = getGoalProgress(g);
+              const progress = getGoalProgress(g);
+              const pct = typeof progress === 'number' ? progress : progress.percent;
+              const label = g.name || g.title || 'Savings Goal';
               return (
                 <Card key={g.id} padding="md" className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-sm font-bold text-[var(--text-main)]">{g.title}</h4>
+                      <h4 className="text-sm font-bold text-[var(--text-main)]">{label}</h4>
                       <p className="text-xs text-slate-400">
                         {formatCurrency(g.savedAmount)} of {formatCurrency(g.targetAmount)} ({pct}%)
                       </p>
@@ -125,12 +127,12 @@ export default function GoalsPage() {
                       type="button"
                       onClick={() => dispatch({ type: 'DELETE_GOAL', payload: g.id })}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer"
-                      aria-label={`Delete goal ${g.title}`}
+                      aria-label={`Delete goal ${label}`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
-                  <ProgressBar value={pct} />
+                  <ProgressBar value={pct} variant={pct >= 100 ? 'success' : 'brand'} />
                   <div className="flex items-center gap-2 pt-1">
                     <input
                       type="number"

@@ -14,14 +14,15 @@
  * @returns {number}
  */
 export function getSpentByCategory(transactions, category, year, month) {
-  return transactions
+  const target = String(category || '').trim().toLowerCase();
+  return (transactions || [])
     .filter((tx) => {
       if (tx.type !== 'expense') return false;
-      if (tx.category !== category) return false;
+      if (String(tx.category || '').trim().toLowerCase() !== target) return false;
       const d = new Date(tx.date);
       return d.getUTCFullYear() === year && d.getUTCMonth() + 1 === month;
     })
-    .reduce((sum, tx) => sum + tx.amount, 0);
+    .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
 }
 
 /**

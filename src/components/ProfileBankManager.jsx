@@ -26,7 +26,7 @@ export default function ProfileBankManager() {
 
   // Mobile SMS Simulator state
   const [sampleSms, setSampleSms] = useState(
-    'Purchase of USD 32.50 with card ending 4321 at Starbucks on 2026-11-20. Avail Bal: $2,417.50'
+    'Purchase of EGP 325.00 with card ending 4321 at Starbucks on 2026-12-23. Avail Bal: EGP 24,175.00'
   );
   const [smsResult, setSmsResult] = useState(null);
 

@@ -201,11 +201,37 @@ export function getRoutinesForMonth(
  * @param {number} month
  * @returns {{ itemTotals: Array<{ title: string, category: string, frequency: string, times: number, timesPerMonth: number, occurrences: number, cost: number, total: number }>, grandTotal: number }}
  */
+export function getMonthDayCountsFromStart(year, month, startDay = 1) {
+  const totalDays = getDaysInMonth(year, month);
+  const dayOfWeekCounts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const start = Math.max(1, Math.min(totalDays, Number(startDay) || 1));
+
+  for (let day = start; day <= totalDays; day++) {
+    const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+    dayOfWeekCounts[dayOfWeek] = (dayOfWeekCounts[dayOfWeek] || 0) + 1;
+  }
+  return dayOfWeekCounts;
+}
+
+export function getRoutineStartDay(item, year, month) {
+  const raw = item?.startDate || item?.createdAt;
+  if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    const y = parseInt(raw.slice(0, 4), 10);
+    const m = parseInt(raw.slice(5, 7), 10);
+    const d = parseInt(raw.slice(8, 10), 10);
+    if (y === Number(year) && m === Number(month)) {
+      return d;
+    }
+  }
+  return 1;
+}
+
 export function calculateRecurringScheduleExpense(scheduleItems = [], year, month) {
-  const { dayOfWeekCounts } = getMonthCalendarStats(year, month);
   let grandTotal = 0;
 
   const itemTotals = scheduleItems.map((item) => {
+    const startDay = getRoutineStartDay(item, year, month);
+    const dayOfWeekCounts = getMonthDayCountsFromStart(year, month, startDay);
     const cost = Number(item.cost) || 0;
     const frequency = item.frequency === 'monthly' ? 'monthly' : 'weekly';
     const rawTimesPerMonth = parseInt(item.timesPerMonth, 10);
@@ -231,9 +257,21 @@ export function calculateRecurringScheduleExpense(scheduleItems = [], year, mont
       times = hasTimes ? Math.max(0, isNaN(rawTimes) ? 0 : rawTimes) : 1;
       timesPerMonth = Math.max(0, isNaN(rawTimesPerMonth) ? 0 : rawTimesPerMonth);
       const days = item.days || [];
+      const startDay = parseInt(item.startDay, 10);
       let dayCount = 0;
-      for (const dayIndex of days) {
-        dayCount += dayOfWeekCounts[dayIndex] || 0;
+      if (!isNaN(startDay) && startDay > 1) {
+        const totalDaysInMonth = new Date(year, month, 0).getDate();
+        const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        for (let d = startDay; d <= totalDaysInMonth; d += 1) {
+          counts[new Date(year, month - 1, d).getDay()] += 1;
+        }
+        for (const dayIndex of days) {
+          dayCount += counts[dayIndex] || 0;
+        }
+      } else {
+        for (const dayIndex of days) {
+          dayCount += dayOfWeekCounts[dayIndex] || 0;
+        }
       }
       occurrences = dayCount * times + timesPerMonth;
     }
@@ -306,13 +344,17 @@ export function getRoutineMonthSummary(
   );
 
   const stats = getMonthCalendarStats(year, month);
-  const routineSummary = calculateRoutineMonthlyExpense({
-    workdayDailyCost: dailyWorkdaySum,
-    weekendDailyCost: dailyWeekendSum,
-    year,
-    month,
-  });
   const scheduleTotals = calculateRecurringScheduleExpense(monthRoutines, year, month);
+  const workdayTotal = calculateRecurringScheduleExpense(workdayRoutines, year, month).grandTotal;
+  const weekendTotal = calculateRecurringScheduleExpense(weekendRoutines, year, month).grandTotal;
+  const routineSummary = {
+    totalDays: stats.totalDays,
+    workdays: stats.workdays,
+    weekendDays: stats.weekendDays,
+    workdayTotal,
+    weekendTotal,
+    monthlyProjectedTotal: Math.round((workdayTotal + weekendTotal) * 100) / 100,
+  };
 
   return {
     monthRoutines,
