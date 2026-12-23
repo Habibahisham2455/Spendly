@@ -279,20 +279,12 @@
       }
     });
 
-<<<<<<< HEAD
     // 5. Upgrade raster purple favicon.png in sidebar to crisp vault-green vector mark
-=======
-    // 5. Upgrade raster purple favicon.png in sidebar to crisp vault-green vector mvg');
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
     document.querySelectorAll('img[src*="favicon"]').forEach((img) => {
       var base = '/';
       if (location.hostname.endsWith('.github.io')) {
         var seg = location.pathname.split('/').filter(Boolean)[0] || '';
-<<<<<<< HEAD
-        var routes = ['dashboard','transactions','routine','budgets','goals','installments','profile','about'];
-=======
         var routes = ['dashboard', 'transactions', 'routine', 'budgets', 'goals', 'installments', 'profile', 'about'];
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
         if (seg && routes.indexOf(seg.toLowerCase()) === -1) base = '/' + seg + '/';
       }
       var target = base + 'favicon.svg';

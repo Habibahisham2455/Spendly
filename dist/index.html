@@ -3,8 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="alternate icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,20 +13,14 @@
   <title>SmartSpend — Personal Finance & Budgeting</title>
   <script>
     if (!localStorage.getItem('smartspend:auth')) {
-      var p = window.location.pathname;
-      var base = '/';
-      if (window.location.hostname.endsWith('.github.io')) {
-        var seg = p.split('/').filter(Boolean)[0] || '';
-        var routes = ['dashboard','transactions','routine','budgets','goals','installments','profile','about','index.html','login.html'];
-        if (seg && routes.indexOf(seg.toLowerCase()) === -1) base = '/' + seg + '/';
-      }
-      window.location.replace(base + 'login.html');
+      window.location.replace('/login.html');
     }
-  </script>
-  <script type="module" crossorigin src="./assets/index-Ls87Bamj.js?v=21"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DLF_yMzZ.css?v=21">
-  <link rel="stylesheet" href="./assets/editorial-theme.css?v=21">
-  <script defer src="./assets/ux-polish.js?v=21"></script>
+  </script>
+  
+  <link rel="stylesheet" href="/assets/editorial-theme.css?v=16">
+  <script defer src="/assets/ux-polish.js?v=16"></script>
+  <script type="module" crossorigin src="/assets/index-DkNkTrM8.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-B7TPuou4.css">
 </head>
 
 <body>
@@ -34,3 +28,5 @@
 </body>
 
 </html>
+
+

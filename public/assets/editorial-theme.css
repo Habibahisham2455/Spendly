@@ -1499,9 +1499,6 @@ html.ss-theme-switching svg {
     fill 380ms cubic-bezier(0.22, 1, 0.36, 1),
     stroke 380ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-<<<<<<< HEAD
-
-
 /* --------------------------------------------------------------------------
    Full-System Audit UI & Layout Fixes (v19)
    -------------------------------------------------------------------------- */
@@ -1535,5 +1532,3 @@ html.dark .recharts-tooltip-cursor {
 [role="dialog"] button .truncate {
   font-size: 0.72rem;
 }
-=======
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2

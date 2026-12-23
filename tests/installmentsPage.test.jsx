@@ -73,7 +73,7 @@ describe('InstallmentsPage', () => {
     });
 
     // Click Mark Unpaid in the toast notification
-    fireEvent.click(screen.getByRole('button', { name: /mark unpaid/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /^mark unpaid$/i })[0]);
 
     expect(screen.getByText(/upcoming \(1\)/i)).toBeInTheDocument();
     const storedAfterUnpaid = JSON.parse(window.localStorage.getItem('smartspend:v2'));

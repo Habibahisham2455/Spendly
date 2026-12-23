@@ -115,25 +115,19 @@ function financeReducer(state, action) {
     }
 
     case 'ADD_ROUTINE_EXPENSE': {
-<<<<<<< HEAD
-      const todayStr = new Date().toISOString().slice(0, 10);
-=======
       const now = new Date();
+      const todayStr = now.toISOString().slice(0, 10);
       const isCurrentMonth =
         (action.payload.year == null || Number(action.payload.year) === now.getFullYear()) &&
         (action.payload.month == null || Number(action.payload.month) === now.getMonth() + 1);
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
       const newRoutine = {
         id: action.payload.id ?? crypto.randomUUID(),
         frequency: 'weekly',
         times: 1,
         timesPerMonth: 0,
         days: [],
-<<<<<<< HEAD
         createdAt: todayStr,
-=======
         ...(isCurrentMonth && action.payload.startDay == null ? { startDay: now.getDate() } : {}),
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
         ...action.payload,
       };
       const today = new Date().toISOString().slice(0, 10);
@@ -542,10 +536,6 @@ export function FinanceProvider({ children }) {
       : DEFAULT_STATE
   );
 
-<<<<<<< HEAD
-  // Auto-apply recurring monthly income (and keep it in sync when it changes or is removed)
-  useEffect(() => {
-=======
   // Expose dispatch for ux-polish.js integration
   useEffect(() => {
     window.__ssDispatch = dispatch;
@@ -556,49 +546,22 @@ export function FinanceProvider({ children }) {
     };
   }, [dispatch]);
 
-  // Auto-apply or remove recurring monthly income for the current month
+  // Auto-apply recurring monthly income (and keep it in sync when it changes or is removed)
   useEffect(() => {
-    const monthlyIncome = Number(state.profile?.monthlyIncome || 0);
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
     const now = new Date();
     const currentMonthPrefix = now.toISOString().slice(0, 7); // 'YYYY-MM'
     const income = Number(state.profile?.monthlyIncome) || 0;
 
-<<<<<<< HEAD
     const existing = state.transactions.find(
-=======
-    const autoTx = state.transactions.find(
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
       (tx) =>
         tx.type === 'income' &&
         (tx.date || '').startsWith(currentMonthPrefix) &&
         tx.note?.toLowerCase().includes('recurring monthly income')
     );
 
-<<<<<<< HEAD
     if (income <= 0) {
       if (existing) dispatch({ type: 'DELETE_TRANSACTION', payload: existing.id });
       return;
-=======
-    if (monthlyIncome <= 0) {
-      if (autoTx) {
-        dispatch({ type: 'DELETE_TRANSACTION', payload: autoTx.id });
-      }
-      return;
-    }
-
-    if (!autoTx) {
-      dispatch({
-        type: 'ADD_TRANSACTION',
-        payload: {
-          type: 'income',
-          amount: monthlyIncome,
-          category: 'Other',
-          note: 'Recurring Monthly Income (Auto)',
-          date: `${currentMonthPrefix}-01`,
-        },
-      });
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
     }
 
     if (existing && Number(existing.amount) === income) return;
