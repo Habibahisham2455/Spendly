@@ -367,14 +367,43 @@
       localStorage.setItem("smartspend:users", JSON.stringify(users));
     }
 
+    function clearAccountData() {
+      try {
+        const keep = new Set(["smartspend:users", "smartspend:theme"]);
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("smartspend:") && !keep.has(k)) {
+            keys.push(k);
+          }
+        }
+        keys.forEach((k) => localStorage.removeItem(k));
+      } catch {}
+    }
+
     function saveSessionAndEnter(email, profile) {
+      let prevEmail = "";
+      try {
+        prevEmail = (JSON.parse(localStorage.getItem("smartspend:auth") || "{}").email || "").toLowerCase();
+      } catch {}
+      const isDifferentUser = prevEmail && prevEmail !== (email || "").toLowerCase();
+      if (isDifferentUser) {
+        clearAccountData();
+      }
       localStorage.setItem(
         "smartspend:auth",
         JSON.stringify({ email, display_name: profile.display_name || "", loggedInAt: Date.now() })
       );
       try {
         const raw = localStorage.getItem("smartspend:v2");
-        const store = raw ? JSON.parse(raw) : {};
+        const store = raw ? JSON.parse(raw) : {
+          transactions: [],
+          budgets: {},
+          goals: [],
+          routineExpenses: [],
+          bankAccounts: [],
+          installments: [],
+        };
         store.profile = {
           ...(store.profile || {}),
           name: profile.display_name || store.profile?.name || "",
@@ -428,20 +457,26 @@
       };
       saveLocalUsers(users);
       await send("/api/register", payload);
+      clearAccountData();
       localStorage.setItem(
         "smartspend:auth",
         JSON.stringify({ email: payload.email, display_name: payload.display_name || "", loggedInAt: Date.now() })
       );
       try {
-        const raw = localStorage.getItem("smartspend:v2");
-        const store = raw ? JSON.parse(raw) : {};
-        store.profile = {
-          ...(store.profile || {}),
-          name: payload.display_name || store.profile?.name || "",
-          currency: payload.currency || "EGP",
-          monthlyIncome: Number(payload.monthly_income || 0),
+        const freshStore = {
+          transactions: [],
+          budgets: {},
+          goals: [],
+          routineExpenses: [],
+          bankAccounts: [],
+          installments: [],
+          profile: {
+            name: payload.display_name || "",
+            currency: payload.currency || "EGP",
+            monthlyIncome: Number(payload.monthly_income || 0),
+          },
         };
-        localStorage.setItem("smartspend:v2", JSON.stringify(store));
+        localStorage.setItem("smartspend:v2", JSON.stringify(freshStore));
       } catch {}
       $("tabs").classList.add("hidden");
       $("loginForm").classList.add("hidden");
