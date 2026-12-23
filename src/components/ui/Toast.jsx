@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
+import { playAlertSound } from '../../utils/alertSound';
 
 // Toast: ToastProvider + useToast hook: showToast(message, type = 'success'|'warning'|'danger'|'info', undoAction)
 const ToastContext = createContext(null);
@@ -16,6 +17,7 @@ export function ToastProvider({ children }) {
       const id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
       const newToast = { id, message, type, undoAction };
       setToasts((prev) => [...prev, newToast]);
+      playAlertSound(type);
 
       setTimeout(() => {
         removeToast(id);
