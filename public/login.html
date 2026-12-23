@@ -334,7 +334,8 @@
     }
 
     async function send(url, payload) {
-      showMsg("", true);
+      $("msg").textContent = "";
+      $("msg").className = "msg";
       $("msg").className = "msg";
       try {
         const res = await fetch(url, {
@@ -449,7 +450,8 @@
       $("routineSetup").classList.remove("hidden");
       $("title").textContent = "Work & Vacation Routine";
       $("subtitle").textContent = `Step 2 of 2 — Welcome, ${payload.display_name || "friend"}!`;
-      showMsg("", true);
+      $("msg").textContent = "";
+      $("msg").className = "msg";
     };
 
     // ─── Routine Setup Step (Copy after Register) ──────────────────────────
@@ -542,7 +544,24 @@
           const raw = localStorage.getItem("smartspend:v2");
           const store = raw ? JSON.parse(raw) : {};
           store.routineExpenses = Array.isArray(store.routineExpenses) ? store.routineExpenses : [];
+          store.transactions = Array.isArray(store.transactions) ? store.transactions : [];
+          const today = new Date().toISOString().slice(0, 10);
+          const linkedTxs = pendingRoutines.map((r) => ({
+            id: `routine-${r.id}`,
+            routineId: r.id,
+            type: "expense",
+            amount: Number(r.cost) || 0,
+            category: r.category || "Other",
+            description: `[Routine] ${r.title || "Routine Expense"}`,
+            date:
+              r.year && r.month
+                ? `${r.year}-${String(r.month).padStart(2, "0")}-${String(r.startDay || new Date().getDate()).padStart(2, "0")}`
+                : today,
+            paymentMethod: r.paymentMethod || "cash",
+            bankAccountId: r.bankAccountId || null,
+          }));
           store.routineExpenses.push(...pendingRoutines);
+          store.transactions = [...linkedTxs, ...store.transactions];
           localStorage.setItem("smartspend:v2", JSON.stringify(store));
         } catch {}
       }
@@ -560,30 +579,6 @@
         return showMsg("Please enter a valid title and cost.", false);
       }
       const now = new Date();
-<<<<<<< HEAD
-      try {
-        const raw = localStorage.getItem("smartspend:v2");
-        const store = raw ? JSON.parse(raw) : {};
-        store.routineExpenses = Array.isArray(store.routineExpenses) ? store.routineExpenses : [];
-        store.routineExpenses.push({
-          id: crypto.randomUUID(),
-          title,
-          category: $("rCategory").value,
-          cost,
-          paymentMethod: rPayMethod,
-          bankAccountId: null,
-          frequency: "weekly",
-          times,
-          timesPerMonth,
-          days: times > 0 ? rDays : [],
-          year: now.getFullYear(),
-          month: now.getMonth() + 1,
-          createdAt: now.toISOString().slice(0, 10),
-        });
-        localStorage.setItem("smartspend:v2", JSON.stringify(store));
-      } catch {}
-      showLoaderAndEnter();
-=======
       pendingRoutines.push({
         id: crypto.randomUUID(),
         title,
@@ -598,6 +593,7 @@
         year: now.getFullYear(),
         month: now.getMonth() + 1,
         startDay: now.getDate(),
+        createdAt: now.toISOString().slice(0, 10),
       });
       renderPendingRoutines();
       $("rTitle").value = "";
@@ -606,7 +602,6 @@
       $("rTimesMonth").value = "0";
       $("rTitle").focus();
       showMsg(`Added "${title}" (from day ${now.getDate()}). Add another or click Finish / Next.`, true);
->>>>>>> da715c5c82a01f6d6a7bbaa90c070ed03531cdb2
     };
 
     $("profileForm").onsubmit = async (e) => {
